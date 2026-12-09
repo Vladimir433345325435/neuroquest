@@ -2,24 +2,656 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0b0f1e">
+<meta name="color-scheme" content="dark">
 <title>НейроКвест</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  :root{color-scheme:dark}
-  body{margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;background:#0f1222;color:#eef0ff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
-  .card{max-width:92vw;padding:2rem}
-  h1{font-size:clamp(1.8rem,7vw,3rem);margin:0 0 .5rem}
-  p{font-size:clamp(1rem,4vw,1.15rem);color:#9aa3c7;line-height:1.5;margin:.5rem auto;max-width:30rem}
-  .logo{font-size:clamp(3rem,14vw,5rem);margin-bottom:1rem}
-  .badge{display:inline-block;margin-top:1.5rem;padding:.5rem 1rem;border:1px solid #2c3357;border-radius:999px;color:#8f9bff;font-size:.9rem}
+  /* ===== Токены: примитивы ===== */
+  :root {
+    color-scheme: dark;
+    --violet-400: #8b5cf6;
+    --violet-600: #7c3aed;
+    --violet-700: #6d28d9;
+    --cyan-300: #22d3ee;
+    --ink-900: #0b0f1e;
+    --ink-800: #151b31;
+    --ink-750: #1b2240;
+
+    /* ===== Токены: семантика (только их используют компоненты) ===== */
+    --bg: var(--ink-900);
+    --bg-surface: var(--ink-800);
+    --bg-surface-strong: var(--ink-750);
+    --bg-accent-tint: #2a2050;
+    --border: rgba(255, 255, 255, 0.10);
+    --border-accent: var(--violet-400);
+    --text-primary: #eceeff;
+    --text-secondary: #a7b0cc;
+    --accent-solid: linear-gradient(135deg, var(--violet-600), var(--violet-700));
+    --success: var(--cyan-300);
+    --focus-ring: var(--cyan-300);
+
+    /* ===== Токены: движение (animate / better-motion) ===== */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --t-press: 150ms;
+    --t-ui: 200ms;
+    --t-screen: 320ms;
+
+    /* ===== Радиусы ===== */
+    --r-m: 16px;
+    --r-l: 20px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /* ===== Мобильный baseline (mobile-native) ===== */
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    background:
+      radial-gradient(1100px 520px at 50% -180px, #161e3d 0%, var(--bg) 58%);
+    background-color: var(--bg);
+    color: var(--text-primary);
+    min-height: 100dvh;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior: none;
+  }
+  button, a, [role="button"] { touch-action: manipulation; }
+  button, [role="button"] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    font-family: inherit;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  /* Hover только там, где он настоящий (mobile-native §1) */
+  @media (hover: hover) and (pointer: fine) {
+    .option:hover { background: var(--bg-surface-strong); }
+    .skip:hover { color: var(--text-primary); }
+  }
+
+  /* ===== Каркас ===== */
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: clamp(16px, 4vw, 24px);
+    padding-bottom: calc(clamp(16px, 4vw, 24px) + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 100dvh;
+  }
+  .screen { display: flex; flex-direction: column; gap: 16px; flex: 1; }
+
+  /* Вход элемента: никогда не из scale(0) — 0.95 + прозрачность (emil-design-eng) */
+  .stagger {
+    opacity: 0;
+    transform: translateY(10px);
+    animation: rise var(--t-screen) var(--ease-out) forwards;
+    animation-delay: var(--d, 0ms);
+  }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+
+  /* ===== Шапка ===== */
+  .brand { display: flex; align-items: center; gap: 10px; padding-top: 4px; }
+  .brand .logo { font-size: clamp(1.375rem, 6vw, 1.75rem); line-height: 1; }
+  .brand .name {
+    font-size: clamp(1.25rem, 5vw, 1.5rem);
+    font-weight: 800;
+    line-height: 1.2;
+    background: linear-gradient(90deg, var(--cyan-300), var(--violet-400));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .pill {
+    align-self: flex-start;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: var(--text-secondary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 12px;
+  }
+
+  /* ===== Карточки ===== */
+  .card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-l);
+    padding: clamp(16px, 4.5vw, 22px);
+  }
+  h1 {
+    font-size: clamp(1.375rem, 6vw, 1.625rem);
+    line-height: 1.25;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .subtitle {
+    color: var(--text-secondary);
+    font-size: clamp(0.9375rem, 4vw, 1rem);
+    line-height: 1.55;
+    margin-top: 8px;
+    text-wrap: pretty;
+  }
+
+  /* ===== Онбординг ===== */
+  .dots { display: flex; gap: 8px; justify-content: center; margin: 2px 0; }
+  .dots span {
+    width: 8px; height: 8px; border-radius: 999px;
+    background: var(--border);
+    transition: transform var(--t-ui) var(--ease-out), background var(--t-ui) ease;
+  }
+  .dots span.on { background: var(--success); transform: scaleX(1.75); }
+  .question { font-size: clamp(1.0625rem, 5vw, 1.1875rem); font-weight: 700; line-height: 1.3; margin: 12px 0 4px; }
+  .options { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .option {
+    text-align: left;
+    width: 100%;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    border-radius: var(--r-m);
+    padding: 13px 16px;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: transform var(--t-press) var(--ease-out), background var(--t-press) ease, border-color var(--t-press) ease;
+  }
+  .option:not(:disabled):active { transform: scale(0.96); }
+  .option[aria-pressed="true"] {
+    background: var(--bg-accent-tint);
+    border-color: var(--border-accent);
+    font-weight: 600;
+  }
+  /* Выбор отмечается не только цветом, но и галочкой (better-colors: цвет не единственный носитель смысла) */
+  .option .check {
+    color: var(--success);
+    font-weight: 800;
+    opacity: 0;
+    transform: scale(0.9);
+    transition: opacity var(--t-ui) var(--ease-out), transform var(--t-ui) var(--ease-out);
+    flex: none;
+  }
+  .option[aria-pressed="true"] .check { opacity: 1; transform: none; }
+
+  /* ===== Кнопки ===== */
+  .btn-primary {
+    width: 100%;
+    min-height: 52px;
+    border: none;
+    border-radius: var(--r-m);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #ffffff;
+    background: var(--accent-solid);
+    cursor: pointer;
+    transition: transform var(--t-press) var(--ease-out), opacity var(--t-press) ease;
+  }
+  .btn-primary:disabled { opacity: 0.45; cursor: default; }
+  .btn-primary:not(:disabled):active { transform: scale(0.96); }
+  .nav-row { display: flex; gap: 10px; }
+  .nav-row .btn-primary { flex: 1; }
+  .btn-ghost {
+    min-height: 52px;
+    padding: 0 18px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-m);
+    color: var(--text-secondary);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform var(--t-press) var(--ease-out), color var(--t-press) ease;
+  }
+  .btn-ghost:not(:disabled):active { transform: scale(0.96); }
+  .skip {
+    align-self: center;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    min-height: 44px;
+    padding: 10px 16px;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: from-font;
+  }
+
+  /* ===== Профиль ===== */
+  .head { display: flex; align-items: center; gap: 14px; }
+  .avatar {
+    width: clamp(64px, 18vw, 76px);
+    height: clamp(64px, 18vw, 76px);
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    font-size: clamp(1.625rem, 8vw, 2rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--violet-600), var(--cyan-300));
+    color: #ffffff;
+    flex: none;
+  }
+  .who { min-width: 0; }
+  .nick {
+    font-size: clamp(1.1875rem, 5.5vw, 1.4375rem);
+    font-weight: 800;
+    line-height: 1.2;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: break-word;
+  }
+  .tag {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    margin-top: 2px;
+    overflow-wrap: break-word;
+    line-height: 1.4;
+  }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  .stat {
+    background: var(--bg-surface-strong);
+    border: 1px solid var(--border);
+    border-radius: var(--r-m);
+    padding: 14px 8px;
+    text-align: center;
+  }
+  .stat .num {
+    font-size: clamp(1.125rem, 5.5vw, 1.375rem);
+    font-weight: 800;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat .lbl { color: var(--text-secondary); font-size: 0.8125rem; line-height: 1.3; margin-top: 4px; }
+  .streak-line { margin-top: 12px; }
+
+  .soon {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--ink-900);
+    background: var(--success);
+    border-radius: 999px;
+    padding: 7px 12px;
+  }
+  .quest-title { font-weight: 700; line-height: 1.35; margin-top: 10px; }
+
+  .hint { color: var(--text-secondary); font-size: 0.8125rem; line-height: 1.55; text-wrap: pretty; }
+  .center { text-align: center; }
+  .spacer { flex: 1; }
+  .version { opacity: 0.75; }
+
+  /* ===== Сплэш ===== */
+  .splash { align-items: center; justify-content: center; text-align: center; gap: 18px; }
+  .splash .logo-big { font-size: clamp(3rem, 14vw, 4rem); line-height: 1; }
+  .spin {
+    width: 34px; height: 34px;
+    border: 3px solid var(--border);
+    border-top-color: var(--cyan-300);
+    border-radius: 999px;
+    animation: r 0.9s linear infinite;
+  }
+  @keyframes r { to { transform: rotate(360deg); } }
+
+  /* ===== Доступность ===== */
+  .visually-hidden {
+    position: absolute;
+    width: 1px; height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  /* prefers-reduced-motion: убираем перемещения, оставываем мгновенные состояния и спиннер */
+  @media (prefers-reduced-motion: reduce) {
+    .stagger { animation: none; opacity: 1; transform: none; }
+    .screen, .option .check, .dots span { transition-duration: 1ms; }
+    .option, .btn-primary, .btn-ghost { transition-duration: 1ms; }
+  }
 </style>
 </head>
 <body>
-  <main class="card">
-    <div class="logo">🧠⚡</div>
-    <h1>НейроКвест</h1>
-    <p>Здесь появится приложение: квесты по нейросетям и промптингу, XP, стрики и лиги.</p>
-    <span class="badge">Скоро · Волна 1</span>
-  </main>
+<main id="app" class="app"></main>
+<div id="live" role="status" aria-live="polite" class="visually-hidden"></div>
+<script>
+  // ===== Конфигурация =====
+  // Адрес бэкенда появится в задаче W0-07 (хостинг 24/7).
+  // Пустая строка = демо-режим: всё работает локально, данные в localStorage.
+  const API_BASE = "";
+  const APP_VERSION = "v0.2";
+  const LS_KEY = "nq_demo_profile_v2";
+  const SPLASH_MIN_MS = 350;
+
+  const QUESTIONS = [
+    { key: "age_group", title: "Сколько тебе лет?", options: ["10–12 лет", "13–15 лет", "16–17 лет", "18 и старше"] },
+    { key: "goal", title: "Зачем тебе нейросети?", options: ["Сдать ОГЭ/ЕГЭ", "Интересно самому", "Научные конкурсы", "Свой проект с ИИ"] },
+    { key: "fav_format", title: "Как учиться нравится больше?", options: ["Короткие карточки", "Практика с ИИ", "Тесты и дуэли", "Истории и квесты"] },
+  ];
+
+  const app = document.getElementById("app");
+  const live = document.getElementById("live");
+  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+  let state = { screen: "splash", profile: null, demo: false, step: 0, answers: {}, picked: -1 };
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    }[c]));
+  }
+
+  function announce(msg) { live.textContent = msg; }
+
+  function haptic(kind) {
+    try { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(kind || "light"); } catch (e) {}
+  }
+
+  function tgUser() {
+    const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+    return {
+      name: u && u.first_name ? u.first_name : "Гость",
+      username: u && u.username ? "@" + u.username : "",
+    };
+  }
+
+  function localProfile() {
+    const u = tgUser();
+    return {
+      first_name: u.name,
+      username: u.username,
+      xp: 0, level: 1, coins: 0, streak_days: 0,
+      onboarded: false, age_group: null, goal: null, fav_format: null,
+    };
+  }
+
+  function persistDemo() {
+    try {
+      if (state.demo && state.profile) localStorage.setItem(LS_KEY, JSON.stringify(state.profile));
+    } catch (e) {}
+  }
+
+  function restoreDemo() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return null;
+      const p = JSON.parse(raw);
+      return p && typeof p === "object" ? p : null;
+    } catch (e) { return null; }
+  }
+
+  async function api(path, body, initData) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 6000);
+    try {
+      const res = await fetch(API_BASE + path, {
+        method: body ? "POST" : "GET",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": initData || "",
+        },
+        body: body ? JSON.stringify(body) : undefined,
+        signal: ctrl.signal,
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return await res.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  // ===== Кнопка «Назад» Telegram =====
+  function syncBackButton() {
+    if (!tg || !tg.BackButton) return;
+    try {
+      const need = state.screen === "onboarding" && state.step > 0;
+      if (need) tg.BackButton.show(); else tg.BackButton.hide();
+    } catch (e) {}
+  }
+
+  // ===== Сборка экрана =====
+  function mount(html) {
+    app.innerHTML = html;
+    syncBackButton();
+  }
+
+  function headerHtml(demoText) {
+    return (
+      '<div class="brand"><span class="logo" aria-hidden="true">🧠⚡</span><span class="name" translate="no">НейроКвест</span></div>' +
+      (demoText ? '<span class="pill">🧪 ' + esc(demoText) + "</span>" : "")
+    );
+  }
+
+  function demoText() {
+    return state.demo ? "Демо-режим: данные хранятся на устройстве" : "";
+  }
+
+  function renderSplash() {
+    state.screen = "splash";
+    mount(
+      '<div class="screen splash">' +
+        '<div class="logo-big stagger" aria-hidden="true">🧠⚡</div>' +
+        '<div class="name" style="font-size: clamp(1.5rem, 7vw, 2rem); font-weight: 800;" translate="no">НейроКвест</div>' +
+        '<div class="spin" role="img" aria-label="Загрузка"></div>' +
+        '<p class="hint">Готовим твоё приключение…</p>' +
+      "</div>"
+    );
+  }
+
+  function renderOnboarding() {
+    state.screen = "onboarding";
+    const q = QUESTIONS[state.step];
+    const dots = QUESTIONS.map((_, i) => '<span class="' + (i <= state.step ? "on" : "") + '"></span>').join("");
+    const options = q.options
+      .map(
+        (o, i) =>
+          '<button type="button" class="option stagger" style="--d:' + (80 + i * 40) + 'ms" data-idx="' + i +
+          '" aria-pressed="' + (state.picked === i ? "true" : "false") + '"><span>' + esc(o) +
+          '</span><span class="check" aria-hidden="true">✓</span></button>'
+      )
+      .join("");
+    const isLast = state.step === QUESTIONS.length - 1;
+    const nav =
+      (state.step > 0 ? '<button type="button" class="btn-ghost stagger" style="--d:260ms" id="back">← Назад</button>' : "") +
+      '<button type="button" class="btn-primary stagger" style="--d:260ms" id="next"' +
+        (state.picked >= 0 ? "" : " disabled") + ">" + (isLast ? "Готово" : "Дальше") + "</button>";
+    mount(
+      '<div class="screen">' +
+        headerHtml(demoText()) +
+        '<div class="dots stagger" style="--d:60ms" aria-hidden="true">' + dots + "</div>" +
+        '<div class="card stagger" style="--d:100ms">' +
+          '<h1>Настроим твои квесты</h1>' +
+          '<p class="subtitle">Три быстрых вопроса — профиль уже создан, это только настройки.</p>' +
+          '<p class="question">' + esc(q.title) + "</p>" +
+          '<div class="options" role="group" aria-label="' + esc(q.title) + '">' + options + "</div>" +
+        "</div>" +
+        '<div class="nav-row">' + nav + "</div>" +
+        '<button type="button" class="skip stagger" style="--d:300ms" id="skip">Пропустить опрос</button>' +
+        '<div class="spacer"></div>' +
+        '<p class="hint center version">' + esc(APP_VERSION) + " · профиль в демо-режиме хранится на устройстве</p>" +
+      "</div>"
+    );
+    announce("Вопрос " + (state.step + 1) + " из " + QUESTIONS.length);
+  }
+
+  function renderProfile() {
+    state.screen = "profile";
+    const p = state.profile;
+    const u = tgUser();
+    const name = esc(p.first_name || u.name);
+    const uname = esc(p.username || u.username || "новичок-исследователь");
+    mount(
+      '<div class="screen">' +
+        headerHtml(demoText()) +
+        '<div class="card stagger" style="--d:60ms">' +
+          '<div class="head">' +
+            '<div class="avatar" aria-hidden="true">' + esc((p.first_name || u.name || "Н")[0].toUpperCase()) + "</div>" +
+            '<div class="who">' +
+              '<div class="nick"><bdi>' + name + "</bdi></div>" +
+              '<div class="tag"><bdi>' + uname + "</bdi></div>" +
+            "</div>" +
+          "</div>" +
+          '<div class="stats">' +
+            '<div class="stat"><div class="num">' + (p.level || 1) + '</div><div class="lbl">Уровень</div></div>' +
+            '<div class="stat"><div class="num">' + (p.xp || 0) + '</div><div class="lbl">XP</div></div>' +
+            '<div class="stat"><div class="num">' + (p.coins || 0) + '</div><div class="lbl">🪙 Монеты</div></div>' +
+          "</div>" +
+          '<p class="hint streak-line">Стрик: ' + (p.streak_days || 0) + " дней 🔥 — первый квест откроет огонь.</p>" +
+        "</div>" +
+        '<div class="card stagger" style="--d:140ms">' +
+          '<span class="soon">Скоро</span>' +
+          '<div class="quest-title">🗺 Квест дня: Модуль 1 «История возникновения нейросетей»</div>' +
+          '<p class="subtitle">Первые темы появятся в ближайшем обновлении: как идея 1943 года дошла до ChatGPT. Твоя цель: ' +
+            esc(p.goal || "не выбрана") + ".</p>" +
+        "</div>" +
+        '<p class="hint stagger" style="--d:220ms">Профиль создан автоматически — ты не ввёл ни одного символа 😉</p>' +
+        '<div class="spacer"></div>' +
+        '<p class="hint center version">' + esc(APP_VERSION) + (state.demo ? " · демо-данные на устройстве" : " · синхронизировано с базой") + "</p>" +
+      "</div>"
+    );
+    announce(state.demo ? "Профиль сохранён на устройстве" : "Профиль сохранён");
+  }
+
+  // ===== Действия =====
+  function pick(idx) {
+    state.picked = idx;
+    haptic("light");
+    app.querySelectorAll(".option").forEach((btn) => {
+      const on = +btn.dataset.idx === idx;
+      if (btn.getAttribute("aria-pressed") !== String(on)) {
+        btn.setAttribute("aria-pressed", String(on));
+      }
+    });
+    const next = document.getElementById("next");
+    if (next) next.disabled = false;
+  }
+
+  function goBack() {
+    if (state.screen !== "onboarding" || state.step <= 0) return;
+    state.step -= 1;
+    state.picked = state.answers[QUESTIONS[state.step].key] !== undefined
+      ? QUESTIONS[state.step].options.indexOf(state.answers[QUESTIONS[state.step].key])
+      : -1;
+    haptic("light");
+    renderOnboarding();
+  }
+
+  function next() {
+    if (state.picked < 0) return;
+    const q = QUESTIONS[state.step];
+    state.answers[q.key] = q.options[state.picked];
+    haptic("medium");
+    if (state.step < QUESTIONS.length - 1) {
+      state.step += 1;
+      const prev = state.answers[QUESTIONS[state.step].key];
+      state.picked = prev !== undefined ? QUESTIONS[state.step].options.indexOf(prev) : -1;
+      renderOnboarding();
+    } else {
+      saveOnboarding(state.answers);
+    }
+  }
+
+  function skip() {
+    haptic("light");
+    saveOnboarding(state.answers);
+  }
+
+  async function saveOnboarding(withAnswers) {
+    const initData = tg && tg.initData ? tg.initData : "";
+    if (API_BASE && initData) {
+      try {
+        const data = await api("/api/v1/onboarding", withAnswers, initData);
+        state.profile = data.profile;
+        state.demo = !!data.demo;
+        renderProfile();
+        return;
+      } catch (e) {
+        // сервер недоступен — сохраняем локально
+      }
+    }
+    state.profile = Object.assign({}, state.profile, withAnswers, { onboarded: true });
+    state.demo = true;
+    persistDemo();
+    renderProfile();
+  }
+
+  function render() {
+    if (!state.profile) { renderSplash(); return; }
+    if (state.profile.onboarded) { state.step = 0; state.picked = -1; renderProfile(); }
+    else { state.step = 0; state.picked = -1; renderOnboarding(); }
+  }
+
+  async function init() {
+    if (tg) {
+      try { tg.ready(); tg.expand(); } catch (e) {}
+      try { if (tg.setHeaderColor) tg.setHeaderColor("#0b0f1e"); } catch (e) {}
+      try { if (tg.setBackgroundColor) tg.setBackgroundColor("#0b0f1e"); } catch (e) {}
+      try { if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {}
+    }
+    const startedAt = performance.now();
+    const initData = tg && tg.initData ? tg.initData : "";
+    let authed = false;
+    if (API_BASE && initData) {
+      try {
+        const data = await api("/api/v1/auth/init", { init_data: initData }, initData);
+        state.profile = data.profile;
+        state.demo = !!data.demo;
+        authed = true;
+      } catch (e) {
+        // сервер недоступен — демо-режим
+      }
+    }
+    if (!authed) {
+      const restored = restoreDemo();
+      state.profile = restored || localProfile();
+      state.demo = true;
+    }
+    // Сплэш не мелькает короче 350 мс — переход читается, но не тормозит
+    const elapsed = performance.now() - startedAt;
+    await new Promise((r) => setTimeout(r, Math.max(0, SPLASH_MIN_MS - elapsed)));
+    render();
+  }
+
+  // ===== События (делегирование, никаких inline-onclick) =====
+  app.addEventListener("click", (e) => {
+    const opt = e.target.closest("[data-idx]");
+    if (opt) { pick(+opt.dataset.idx); return; }
+    if (e.target.closest("#next")) { next(); return; }
+    if (e.target.closest("#skip")) { skip(); return; }
+    if (e.target.closest("#back")) { goBack(); }
+  });
+
+  if (tg && tg.BackButton) {
+    try { tg.BackButton.onClick(() => goBack()); } catch (e) {}
+  }
+
+  renderSplash();
+  init();
+</script>
 </body>
 </html>
