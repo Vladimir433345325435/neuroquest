@@ -8,57 +8,59 @@
 <title>НейроКвест</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  /* ============ Токены: примитивы (v0.3, палитра проверена WCAG-скриптом) ============ */
+  /* ============ Токены: примитивы (v0.4 «Плакат», все пары измерены WCAG-скриптом) ============ */
   :root {
     color-scheme: dark;
-    /* нейтральный ramp — графит */
     --zinc-950: #09090B;
     --zinc-900: #131316;
     --zinc-850: #1B1B20;
-    /* акцент и статусы */
     --lime: #C8F542;
-    --ink: #0A0A0B;          /* текст на лайме */
-    --amber: #F59E0B;        /* только стрик */
-    --red: #FF5C5C;          /* резерв */
+    --ink: #0A0A0B;           /* текст на лайме: 15.64:1 */
+    --amber: #F59E0B;
+    --red: #FF5C5C;
 
-    /* ============ Семантика: компоненты используют только эти ============ */
+    /* ============ Семантика ============ */
     --bg: var(--zinc-950);
     --surface: var(--zinc-900);
     --elev: var(--zinc-850);
-    --line: rgba(255, 255, 255, 0.08);   /* декоративные линии */
-    --line-strong: #6B6B75;              /* границы интерактивных: 3.78:1 на bg, 3.52:1 на surface */
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: #6B6B75;   /* 3.78:1 bg / 3.52:1 surface */
     --text: #F4F4F0;
     --text-2: #A1A1AA;
-    --text-3: #7A7A85;
+    --text-3: #82828D;        /* 5.24 bg / 4.88 surface / 4.51 elevated */
     --focus: var(--lime);
 
-    /* ============ Движение ============ */
+    /* ============ Движение (review-animations/STANDARDS) ============ */
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-    --ease-spring: cubic-bezier(0.2, 0, 0, 1); /* spring stand-in без библиотеки */
+    --ease-spring: cubic-bezier(0.2, 0, 0, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* iOS-кривая для шита */
     --t-press: 150ms;
     --t-ui: 200ms;
     --t-move: 260ms;
+    --t-sheet: 320ms;         /* ≤500мс — документированное исключение для шитов */
 
     /* ============ Сетка 4px ============ */
     --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px;
     --s5: 20px; --s6: 24px; --s7: 32px; --s8: 40px;
 
-    /* ============ Радиусы ============ */
-    --r-sm: 10px; --r-md: 14px; --r-lg: 20px;
+    /* ============ Радиусы: лайм-акценты острые, поверхности скруглённые ============ */
+    --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-cta: 2px;
 
-    /* ============ Типографика ============ */
-    --fs-dxl: clamp(2rem, 10vw, 2.75rem);
-    --fs-d: clamp(1.625rem, 7.5vw, 2.125rem);
-    --fs-t: clamp(1.1875rem, 5vw, 1.375rem);
-    --fs-body: 0.9375rem;
-    --fs-body-lg: 1rem;
+    /* ============ Типографика: шкала 1.200 (Minor Third), base 16 ============ */
+    /* 14 / 16 / 20 / 24 / 28 / 34 / 40 — расчёт: scripts/type_scale.py */
+    --fs-sm: 0.875rem;        /* 14px, LH 1.3 */
+    --fs-base: 1rem;          /* 16px, LH 1.25 */
+    --fs-md: 1.25rem;         /* 20px, LH 1.25 */
+    --fs-lg: 1.5rem;          /* 24px, LH 1.2, трекинг -1.5% */
+    --fs-xl: clamp(22px, 5.714vw + 0.57px, 28px);   /* 28px, LH 1.2 */
+    --fs-2xl: clamp(27px, 6.667vw + 2px, 34px);     /* 34px, LH 1.2 */
+    --fs-3xl: clamp(31px, 8.571vw - 1.14px, 40px);  /* 40px, LH 1.2 */
     --fs-mono: 0.6875rem;
     --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
-  /* ============ Мобильный baseline (mobile-native) ============ */
   html {
     height: 100%;
     -webkit-tap-highlight-color: transparent;
@@ -67,7 +69,7 @@
   }
   body {
     height: 100%;
-    overflow: hidden; /* каркас 100dvh: скроллится только .content */
+    overflow: hidden;
     background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
@@ -75,7 +77,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-  /* D-10: зернистость вместо градиентов */
+  /* Зернистость (глубина без градиентного клише) */
   body::after {
     content: "";
     position: fixed;
@@ -103,9 +105,10 @@
     .btn-primary:not(:disabled):hover { filter: brightness(1.05); }
     .btn-ghost:hover { color: var(--text); }
     .skip:hover { color: var(--text-2); }
+    .lesson:hover { background: var(--elev); }
   }
 
-  /* ============ Каркас 100vh (D-26) ============ */
+  /* ============ Каркас 100vh ============ */
   .shell {
     height: 100vh;
     height: 100dvh;
@@ -119,7 +122,6 @@
   @media (min-width: 481px) {
     .shell { border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
   }
-
   .topbar {
     flex: none;
     display: flex;
@@ -132,24 +134,17 @@
   }
   .topbar.hidden, .footer.hidden { display: none; }
   .brand { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
-  .wm {
-    font-weight: 800;
-    font-size: 0.9375rem;
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-    text-transform: uppercase;
-  }
+  .wm { font-weight: 800; font-size: 0.9375rem; letter-spacing: -0.01em; white-space: nowrap; text-transform: uppercase; }
   .wm span { color: var(--lime); }
-  .topR { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
+  .topR { display: flex; align-items: center; gap: var(--s1); min-width: 0; }
   .counter { white-space: nowrap; }
-
-  .chips { display: flex; gap: var(--s1); }
+  .chips { display: flex; gap: var(--s1); min-width: 0; }
   .chip {
     display: inline-flex;
     align-items: center;
     gap: 4px;
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.06em;
     line-height: 1;
@@ -170,12 +165,11 @@
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
-    touch-action: pan-y; /* вертикаль — натив, горизонталь — наш свайп (D-16) */
+    touch-action: pan-y;
     scrollbar-width: none;
-    padding: var(--s4);
+    padding: 0; /* секции управляют своими полями; постер — full-bleed */
   }
   .content::-webkit-scrollbar { display: none; }
-  /* D-29: fade-кромки только когда есть скролл */
   .fade {
     position: absolute;
     left: 0; right: 0;
@@ -198,8 +192,9 @@
   .frow .btn-primary { flex: 1; }
   .fskip { display: flex; justify-content: center; margin-top: var(--s1); }
 
-  .screen { display: flex; flex-direction: column; gap: var(--s4); min-height: 100%; }
+  .screen { display: flex; flex-direction: column; min-height: 100%; }
   .spacer { flex: 1; }
+  .pad { padding-left: var(--s5); padding-right: var(--s5); }
 
   .mono {
     font-family: var(--font-mono);
@@ -212,7 +207,7 @@
   }
   .mono.lime { color: var(--lime); }
 
-  /* ============ Вход (choreograph: один вход на контейнер) ============ */
+  /* ============ Вход (choreograph: один вход на контейнер, не-равномерные задержки) ============ */
   .stagger {
     opacity: 0;
     transform: translateY(8px);
@@ -221,7 +216,7 @@
   }
   @keyframes rise { to { opacity: 1; transform: none; } }
 
-  /* ============ Сплэш (D-11, D-12) ============ */
+  /* ============ Сплэш ============ */
   .splash {
     align-items: center;
     justify-content: center;
@@ -232,10 +227,10 @@
   }
   @keyframes fadein { from { opacity: 0; } }
   .wordmark {
-    font-size: var(--fs-dxl);
+    font-size: var(--fs-3xl);
     font-weight: 800;
     letter-spacing: -0.02em;
-    line-height: 1.05;
+    line-height: 1.1;
     text-transform: uppercase;
   }
   .wordmark span { color: var(--lime); }
@@ -250,12 +245,7 @@
   }
   .sstat { min-height: 1.5em; }
 
-  /* Бренд-марка: нейросеть (D-09) */
-  .mark-anim .e {
-    stroke-dasharray: 12;
-    stroke-dashoffset: 12;
-    animation: draw 500ms var(--ease-spring) forwards;
-  }
+  .mark-anim .e { stroke-dasharray: 12; stroke-dashoffset: 12; animation: draw 500ms var(--ease-spring) forwards; }
   .mark-anim .e2 { animation-delay: 90ms; }
   .mark-anim .e3 { animation-delay: 180ms; }
   .mark-anim .e4 { animation-delay: 270ms; }
@@ -274,17 +264,17 @@
   @keyframes draw { to { stroke-dashoffset: 0; } }
   @keyframes pop { to { opacity: 1; transform: none; } }
 
-  /* ============ Онбординг (D-14–D-19) ============ */
+  /* ============ Онбординг ============ */
   .qwrap {
     display: flex;
     flex-direction: column;
     min-height: 100%;
+    padding: var(--s4) var(--s5) var(--s5);
     transition: transform var(--t-move) var(--ease-spring), opacity var(--t-move) ease;
   }
   .qwrap.from-r { opacity: 0; transform: translateX(32px); }
   .qwrap.from-l { opacity: 0; transform: translateX(-32px); }
   .qwrap.in { opacity: 1; transform: none; }
-
   .segments { display: flex; gap: var(--s1); margin-top: var(--s1); }
   .segments .seg {
     height: 3px;
@@ -296,9 +286,8 @@
     transition: transform var(--t-ui) var(--ease-out), background var(--t-ui) ease;
   }
   .segments .seg.on { background: var(--lime); transform: scaleX(1); }
-
   .qtitle {
-    font-size: var(--fs-d);
+    font-size: var(--fs-2xl);
     font-weight: 800;
     letter-spacing: -0.02em;
     line-height: 1.12;
@@ -317,7 +306,7 @@
     border: 1px solid var(--line-strong);
     border-radius: var(--r-md);
     padding: 12px var(--s4);
-    font-size: var(--fs-body-lg);
+    font-size: var(--fs-base);
     font-weight: 600;
     line-height: 1.35;
     color: var(--text);
@@ -352,7 +341,7 @@
     border-radius: var(--r-md);
     background: var(--lime);
     color: var(--ink);
-    font-size: var(--fs-body-lg);
+    font-size: var(--fs-base);
     font-weight: 700;
     cursor: pointer;
     transition: transform var(--t-press) var(--ease-out), filter var(--t-press) ease, opacity var(--t-press) ease;
@@ -369,7 +358,7 @@
     border: 1px solid var(--line-strong);
     border-radius: var(--r-md);
     color: var(--text-2);
-    font-size: var(--fs-body-lg);
+    font-size: var(--fs-base);
     font-weight: 600;
     cursor: pointer;
     transition: transform var(--t-press) var(--ease-out), color var(--t-press) ease;
@@ -387,140 +376,171 @@
     text-transform: uppercase;
     color: var(--text-3);
     cursor: pointer;
-    transition: color var(--t-press) ease;
+    transition: color var(--t-press) ease, transform var(--t-press) var(--ease-out);
   }
+  .skip:active { transform: scale(0.97); }
 
   .ic { width: 1.05em; height: 1.05em; flex: none; display: inline-block; }
   .ic.lime { color: var(--lime); }
   .ic.amber { color: var(--amber); }
   .ic.ink { color: var(--ink); }
 
-  /* ============ Профиль (D-20–D-24) ============ */
-  .hero { display: flex; align-items: center; gap: var(--s4); padding: var(--s5) 0 var(--s2); }
-  .avatar-wrap { position: relative; width: 76px; height: 76px; flex: none; }
-  .avatar {
-    position: absolute;
-    inset: 6px;
-    border-radius: 999px;
-    background: var(--elev);
-    border: 1px solid var(--line);
-    display: grid;
-    place-items: center;
-    font-size: 1.75rem;
-    font-weight: 800;
+  /* ============ «Сегодня» — плакат (v0.4) ============ */
+  .poster {
+    background: var(--lime);
+    color: var(--ink);
+    padding: var(--s5);
   }
-  .ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-  .ring-track { fill: none; stroke: var(--line); stroke-width: 3; }
-  .ring-fill {
-    fill: none;
-    stroke: var(--lime);
-    stroke-width: 3;
-    stroke-linecap: round;
-    transition: stroke-dashoffset 800ms var(--ease-spring);
-  }
-  .who { min-width: 0; flex: 1; }
-  .nick {
-    font-size: var(--fs-t);
+  .p-date { color: rgba(10, 10, 11, 0.62); }  /* 5.24:1 на лайме */
+  .p-greet {
+    font-size: var(--fs-3xl);
     font-weight: 800;
-    letter-spacing: -0.015em;
-    line-height: 1.15;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+    margin-top: var(--s2);
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     overflow: hidden;
     overflow-wrap: break-word;
   }
-  .tag {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.02em;
-    color: var(--text-2);
-    margin-top: 2px;
-    overflow-wrap: break-word;
+  .p-streak { display: flex; align-items: baseline; gap: var(--s3); margin-top: var(--s4); min-width: 0; }
+  .p-streak b {
+    font-size: clamp(48px, 16vw, 64px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums;
   }
-  .done-line { margin-top: var(--s2); }
+  .p-streak span { font-size: var(--fs-base); font-weight: 700; min-width: 0; }
+  .p-hint { color: rgba(10, 10, 11, 0.62); margin-top: var(--s2); }
+  .week { display: flex; gap: var(--s1); margin-top: var(--s4); }
+  .week i { flex: 1; height: 6px; border-radius: 3px; background: rgba(10, 10, 11, 0.14); }
+  .week i.on { background: var(--ink); }
 
-  /* Editorial-статы: одна строка, hairline-разделители */
+  .sect { display: flex; align-items: center; gap: var(--s3); margin: var(--s6) var(--s5) var(--s3); }
+  .sect::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .sect .mono { color: var(--lime); }
+
+  .qcard { border-block: 2px solid var(--lime); padding: var(--s4) var(--s5); }
+  .chiprow { display: flex; gap: var(--s3); flex-wrap: wrap; }
+  .qst {
+    font-size: var(--fs-xl);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin-top: var(--s3);
+    text-wrap: balance;
+  }
+  .qmeta { margin-top: var(--s2); }
+  .btn-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s2);
+    width: 100%;
+    min-height: 54px;
+    margin-top: var(--s4);
+    border: none;
+    border-radius: var(--r-cta);
+    background: var(--lime);
+    color: var(--ink);
+    font-size: var(--fs-base);
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform var(--t-press) var(--ease-out), filter var(--t-press) ease;
+  }
+  .btn-cta:active { transform: scale(0.96); }
   .stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0 var(--s5);
     border-block: 1px solid var(--line);
     padding: var(--s4) 0;
   }
   .stat { text-align: center; min-width: 0; }
   .stat + .stat { border-left: 1px solid var(--line); }
   .stat .num {
-    font-size: clamp(1.375rem, 6vw, 1.75rem);
+    font-size: var(--fs-lg);
     font-weight: 800;
     letter-spacing: -0.02em;
     line-height: 1.05;
     font-variant-numeric: tabular-nums;
   }
   .stat .lbl { margin-top: var(--s1); }
+  .goal-line { margin: var(--s4) var(--s5) 0; }
+  .vline { font-size: var(--fs-sm); color: var(--text-3); text-align: center; padding: var(--s3) 0 var(--s5); }
 
-  .streak {
+  /* ============ Шит «Программа модуля» ============ */
+  .sheet-layer { position: absolute; inset: 0; z-index: 40; }
+  .sheet-layer[hidden] { display: none; }
+  .scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    transition: opacity 240ms ease;
+    border: none;
+    width: 100%;
+  }
+  .sheet-layer.open .scrim { opacity: 1; }
+  .sheet {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    max-height: 82%;
     display: flex;
-    align-items: center;
-    gap: var(--s4);
+    flex-direction: column;
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: var(--r-lg);
-    padding: var(--s4);
+    border-bottom: none;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    padding: var(--s2) var(--s5) calc(var(--s5) + env(safe-area-inset-bottom, 0px));
+    transform: translateY(100%);
+    transition: transform var(--t-sheet) var(--ease-drawer);
   }
-  .flame {
-    width: 44px;
-    height: 44px;
+  .sheet-layer.open .sheet { transform: translateY(0); }
+  .grab { width: 44px; height: 4px; border-radius: 99px; background: var(--line-strong); margin: var(--s2) auto var(--s3); flex: none; cursor: grab; touch-action: none; }
+  .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); flex: none; }
+  .sheet-title { font-size: var(--fs-lg); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; margin-top: var(--s1); }
+  .close {
     flex: none;
+    width: 36px;
+    height: 36px;
     display: grid;
     place-items: center;
-    background: rgba(245, 158, 11, 0.12);
-    border-radius: 999px;
-  }
-  .flame .ic { width: 22px; height: 22px; }
-  .streak-info { min-width: 0; flex: 1; }
-  .streak-num { font-size: var(--fs-body-lg); font-weight: 700; }
-  .streak-num b { font-variant-numeric: tabular-nums; }
-  .week { display: flex; gap: 4px; margin-top: var(--s2); }
-  .week i { width: 14px; height: 5px; border-radius: 2px; background: var(--elev); border: 1px solid var(--line); }
-  .week i.on { background: var(--amber); border-color: var(--amber); }
-  .streak-info .sub, .hud .sub { margin-top: var(--s2); }
-
-  /* Квест-карта с HUD-уголками (D-24) */
-  .hud {
-    position: relative;
-    background: var(--surface);
+    background: var(--elev);
     border: 1px solid var(--line);
-    border-radius: var(--r-lg);
-    padding: var(--s5);
+    border-radius: 999px;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: transform var(--t-press) var(--ease-out);
   }
-  .hud::before, .hud::after { content: ""; position: absolute; width: 16px; height: 16px; pointer-events: none; }
-  .hud::before { top: -1px; left: -1px; border-top: 2px solid var(--lime); border-left: 2px solid var(--lime); border-top-left-radius: var(--r-lg); }
-  .hud::after { bottom: -1px; right: -1px; border-bottom: 2px solid var(--lime); border-right: 2px solid var(--lime); border-bottom-right-radius: var(--r-lg); }
-  .tagchip {
+  .close:active { transform: scale(0.94); }
+  .lessons { list-style: none; margin-top: var(--s4); overflow-y: auto; scrollbar-width: none; }
+  .lessons::-webkit-scrollbar { display: none; }
+  .lesson {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    min-height: 52px;
+    padding: var(--s2) var(--s3);
+    border-radius: var(--r-md);
+    border-top: 1px solid var(--line);
+  }
+  .lesson:first-child { border-top: none; }
+  .l-num { flex: none; min-width: 2ch; }
+  .l-name { flex: 1; min-width: 0; font-weight: 600; font-size: var(--fs-base); line-height: 1.35; }
+  .l-lock {
+    flex: none;
     display: inline-flex;
-    padding: 4px 8px;
-    border: 1px solid var(--lime);
-    color: var(--lime);
-    border-radius: 6px;
-    line-height: 1;
+    align-items: center;
+    gap: var(--s1);
+    color: var(--text-3);
   }
-  .qst { font-size: var(--fs-t); font-weight: 800; letter-spacing: -0.015em; margin-top: var(--s3); }
-  .qbody { color: var(--text-2); font-size: var(--fs-body); line-height: 1.55; margin-top: var(--s2); text-wrap: pretty; }
-  .pbar { height: 4px; border-radius: 99px; background: var(--elev); overflow: hidden; margin-top: var(--s4); }
-  .pbar i {
-    display: block;
-    height: 100%;
-    background: var(--lime);
-    border-radius: 99px;
-    transform: scaleX(0);
-    transform-origin: 0 50%;
-    transition: transform 700ms var(--ease-spring);
-  }
-  .goal { margin-top: var(--s2); }
-  .hintline { color: var(--text-2); font-size: var(--fs-body); line-height: 1.55; }
-  .vline { font-size: 11px; color: var(--text-3); text-align: center; padding: var(--s2) 0; }
+  .l-lock .ic { width: 14px; height: 14px; }
+  .sheet-note { flex: none; text-align: center; margin-top: var(--s3); }
 
-  /* D-13: скелетон */
+  /* ============ Скелетон ============ */
   .sk { position: relative; overflow: hidden; background: var(--elev); border-radius: 8px; }
   .sk::after {
     content: "";
@@ -531,7 +551,7 @@
     animation: shimmer 1.1s infinite;
   }
   @keyframes shimmer { to { transform: translateX(100%); } }
-  .sk-ava { width: 76px; height: 76px; border-radius: 999px; flex: none; }
+  .sk-hero { height: 200px; border-radius: 0; margin: 0 calc(var(--s5) * -1); }
   .sk-ln { height: 14px; margin-top: var(--s3); }
   .w40 { width: 40%; } .w52 { width: 52%; } .w64 { width: 64%; }
   .w70 { width: 70%; } .w75 { width: 75%; } .w80 { width: 80%; }
@@ -544,33 +564,36 @@
     white-space: nowrap;
   }
 
-  /* ============ D-30: reduced motion и контраст ============ */
+  /* ============ Reduced motion: мягче, не ноль (STANDARDS §Accessibility) ============ */
   @media (prefers-reduced-motion: reduce) {
     .stagger { animation: none; opacity: 1; transform: none; }
     .qwrap { transition: none; }
     .qwrap.from-r, .qwrap.from-l { opacity: 1; transform: none; }
     .splash { animation: none; }
-    .ring-fill, .pbar i, .sprog i, .seg { transition-duration: 1ms; }
+    .sprog i, .seg { transition-duration: 1ms; }
+    .sheet { transition-duration: 1ms; }
+    .scrim { transition-duration: 1ms; }
     .sk::after { animation: none; }
     .mark-anim .e { animation: none; stroke-dashoffset: 0; }
     .mark-anim .nd, .mark-anim .core { animation: none; opacity: 1; transform: none; }
-    .option, .btn-primary, .btn-ghost { transition-duration: 1ms; }
+    .option, .btn-primary, .btn-ghost, .btn-cta, .skip, .close { transition-duration: 1ms; }
   }
   @media (prefers-contrast: more) {
     :root { --line: rgba(255, 255, 255, 0.22); }
+    .p-date, .p-hint { color: rgba(10, 10, 11, 0.8); }
   }
-  /* D-28: компакт-режим — низкие экраны и альбомная ориентация */
+  /* Компакт-режим: низкие экраны и альбомная ориентация */
   @media (max-height: 560px) {
-    :root { --fs-dxl: 1.75rem; --fs-d: 1.5rem; --fs-t: 1.0625rem; }
+    :root { --fs-2xl: 24px; --fs-lg: 20px; }
     .topbar { min-height: 44px; }
     .option { min-height: 46px; }
-    .btn-primary, .btn-ghost { min-height: 48px; }
-    .avatar-wrap { width: 60px; height: 60px; }
-    .avatar { font-size: 1.375rem; }
-    .content { padding: var(--s3) var(--s4); }
+    .btn-primary, .btn-ghost, .btn-cta { min-height: 48px; }
+    .poster { padding: var(--s4) var(--s5); }
+    .p-streak b { font-size: 44px; }
+    .sect { margin: var(--s4) var(--s5) var(--s2); }
     .footer { padding-top: var(--s2); padding-bottom: calc(var(--s2) + env(safe-area-inset-bottom, 0px)); }
     .splash { gap: var(--s4); }
-    .hero { padding-top: var(--s2); }
+    .qwrap { padding: var(--s3) var(--s5) var(--s4); }
   }
 </style>
 </head>
@@ -586,6 +609,25 @@
     <div class="fade fade-bot" id="fadeBot" aria-hidden="true"></div>
   </div>
   <footer class="footer" id="footer"></footer>
+
+  <!-- Шит «Программа модуля»: статичная разметка для фокус-менеджмента -->
+  <div class="sheet-layer" id="sheetLayer" hidden>
+    <button class="scrim" id="scrim" tabindex="-1" aria-label="Закрыть программу"></button>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" id="sheet">
+      <div class="grab" id="grab" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div>
+          <span class="mono lime">Модуль 1 · База</span>
+          <h2 class="sheet-title" id="sheetTitle">Программа модуля</h2>
+        </div>
+        <button class="close" id="sheetClose" aria-label="Закрыть программу">
+          <svg viewBox="0 0 24 24" fill="none" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <ol class="lessons" id="lessons"></ol>
+      <p class="mono sheet-note">Уроки откроются в следующем&nbsp;обновлении</p>
+    </div>
+  </div>
 </div>
 <div id="live" role="status" aria-live="polite" class="visually-hidden"></div>
 <script>
@@ -593,8 +635,8 @@
   // Адрес бэкенда появится в задаче W0-07 (хостинг 24/7).
   // Пустая строка = демо-режим: всё работает локально, данные в localStorage.
   const API_BASE = "";
-  const APP_VERSION = "v0.3";
-  const LS_KEY = "nq_demo_profile_v2"; // тот же ключ: данные демо-режима основателя сохраняются
+  const APP_VERSION = "v0.4";
+  const LS_KEY = "nq_demo_profile_v2"; // тот же ключ: данные демо-режима сохраняются
   const SPLASH_MIN_MS = 1100;
   const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -603,6 +645,17 @@
     { key: "goal", title: "Зачем тебе нейросети?", options: ["Сдать ОГЭ/ЕГЭ", "Интересно самому", "Научные конкурсы", "Свой проект с ИИ"] },
     { key: "fav_format", title: "Как учиться нравится больше?", options: ["Короткие карточки", "Практика с ИИ", "Тесты и дуэли", "Истории и квесты"] },
   ];
+  // Черновые названия уроков Модуля 1 — финализируются в W1-04 (контент программы)
+  const LESSONS = [
+    "От перцептрона к нейрону",
+    "Как сеть учится на ошибках",
+    "Зимы и возрождение ИИ",
+    "2012: момент AlexNet",
+    "Трансформеры и эра GPT",
+  ];
+  // Не-равномерные задержки входа (choreograph: запрет метронома)
+  const HOME_D = [0, 60, 130, 220];
+  const ONB_D = [40, 72, 112, 160];
 
   const $content = document.getElementById("content");
   const $topbar = document.getElementById("topbar");
@@ -611,9 +664,14 @@
   const $fadeTop = document.getElementById("fadeTop");
   const $fadeBot = document.getElementById("fadeBot");
   const $live = document.getElementById("live");
+  const $layer = document.getElementById("sheetLayer");
+  const $sheet = document.getElementById("sheet");
+  const $grab = document.getElementById("grab");
+  const $lessons = document.getElementById("lessons");
   const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-  let state = { screen: "splash", profile: null, demo: false, step: 0, answers: {}, picked: -1, lock: false };
+  let state = { screen: "splash", profile: null, demo: false, step: 0, answers: {}, picked: -1, lock: false, sheet: false };
   let suppressClick = false;
+  let lastFocus = null;
 
   // ===== Утилиты =====
   function esc(s) {
@@ -630,8 +688,15 @@
   function notifySuccess() {
     try { if (tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred) tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
   }
+  // Русские множественные: 1 день / 2 дня / 5 дней (break-ui: «1 days» — провал)
+  function ruPlural(n, one, few, many) {
+    const m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+    return many;
+  }
 
-  // ===== SVG-иконки (D-08: никаких эмодзи в UI) =====
+  // ===== SVG-иконки (никаких эмодзи в UI) =====
   function ic(name, cls) {
     const open = '<svg viewBox="0 0 24 24" fill="none" class="' + (cls || "ic") + '" aria-hidden="true">';
     switch (name) {
@@ -647,11 +712,12 @@
         return open + '<path d="M12 3c.6 3.5-3.5 5.5-3.5 9.5a3.5 3.5 0 0 0 7 0C15.5 8.5 12.6 6.8 12 3Z" fill="currentColor"/></svg>';
       case "coin":
         return open + '<circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M12.8 7.5 9.5 12.8h2.6L11.2 16.5 14.5 11.2h-2.6l.9-3.7Z" fill="currentColor"/></svg>';
+      case "lock":
+        return open + '<rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.8"/></svg>';
     }
     return "";
   }
 
-  // Бренд-марка: нейросеть (D-09)
   function markSvg(size, animated) {
     return '<svg class="' + (animated ? "mark-anim" : "") + '" width="' + size + '" height="' + size + '" viewBox="0 0 32 32" fill="none" aria-hidden="true">'
       + '<g stroke="var(--lime)" stroke-width="1.6" stroke-linecap="round">'
@@ -713,15 +779,20 @@
     } finally { clearTimeout(timer); }
   }
 
-  // ===== Хром экранов =====
+  // ===== Хром =====
   function setChrome(name) {
     $topbar.classList.toggle("hidden", name === "splash");
     $footer.classList.toggle("hidden", name === "splash");
   }
+  // BackButton: шит → закрыть шит; онбординг → назад; «Сегодня» → скрыт
+  function backAction() {
+    if (state.sheet) { closeSheet(); return; }
+    if (state.screen === "onboarding") goBack();
+  }
   function syncBack() {
     if (!tg || !tg.BackButton) return;
     try {
-      const need = state.screen === "onboarding" && state.step > 0;
+      const need = state.sheet || (state.screen === "onboarding" && state.step > 0);
       if (need) tg.BackButton.show(); else tg.BackButton.hide();
     } catch (e) {}
   }
@@ -732,7 +803,7 @@
   }
   $content.addEventListener("scroll", updateEdges, { passive: true });
 
-  // ===== Сплэш (D-11, D-12) =====
+  // ===== Сплэш =====
   function renderSplash() {
     state.screen = "splash";
     setChrome("splash");
@@ -743,7 +814,7 @@
       '<div class="screen splash">'
       + markSvg(96, true)
       + '<div class="wordmark">Нейро<span>Квест</span></div>'
-      + '<div class="mono">Учи нейросети как в игре</div>'
+      + '<div class="mono">Учи нейросети —\u00A0как в игре</div>'
       + '<div class="sprog" aria-hidden="true"><i id="sbar"></i></div>'
       + '<div class="sstat mono" id="sstat">Проверяем подпись…</div>'
       + '</div>';
@@ -763,19 +834,20 @@
     if (t) t.textContent = "Готово";
   }
 
-  // ===== Скелетон (D-13) =====
+  // ===== Скелетон =====
   function renderSkeleton() {
     $content.innerHTML =
       '<div class="screen">'
-      + '<div class="hero"><div class="sk sk-ava"></div><div class="who"><div class="sk sk-ln w64"></div><div class="sk sk-ln w40"></div><div class="sk sk-ln w52"></div></div></div>'
-      + '<div class="sk sk-ln w80"></div><div class="sk sk-ln w70"></div><div class="sk sk-ln w75"></div>'
-      + '</div>';
+      + '<div class="poster"><div class="sk sk-hero"></div></div>'
+      + '<div class="pad" style="padding-top:var(--s4)">'
+      + '<div class="sk sk-ln w64"></div><div class="sk sk-ln w80"></div><div class="sk sk-ln w52"></div>'
+      + '</div></div>';
   }
 
-  // ===== Онбординг (D-14–D-19) =====
+  // ===== Онбординг =====
   function optionHtml(o, i, withStagger) {
     const sel = state.picked === i;
-    const cls = withStagger ? 'option stagger" style="--d:' + (40 + i * 36) + 'ms' : 'option';
+    const cls = withStagger ? 'option stagger" style="--d:' + ONB_D[i % ONB_D.length] + 'ms' : 'option';
     return '<button type="button" class="' + cls + '" data-idx="' + i + '" aria-pressed="' + (sel ? "true" : "false") + '">'
       + '<span class="o-index mono" aria-hidden="true">' + pad(i + 1) + '</span>'
       + '<span class="o-text">' + esc(o) + '</span>'
@@ -819,8 +891,8 @@
     announce("Вопрос " + (state.step + 1) + " из " + QUESTIONS.length);
   }
 
-  // ===== Профиль (D-20–D-24) =====
-  function statCell(v, label) {
+  // ===== «Сегодня» (W1-03): постер + квест дня + статистика =====
+  function statCell(v, label, d) {
     return '<div class="stat"><div class="num" data-count="' + v + '">' + (REDUCED ? v : 0) + '</div>'
       + '<div class="lbl mono">' + label + '</div></div>';
   }
@@ -839,64 +911,139 @@
     }
     requestAnimationFrame(tick);
   }
-  function renderProfile() {
-    state.screen = "profile";
-    setChrome("profile");
+  function renderHome() {
+    state.screen = "home";
+    setChrome("home");
     syncBack();
     const p = state.profile, u = tgUser();
     const name = p.first_name || u.name || "Гость";
-    const uname = p.username || u.username || "новичок-исследователь";
     const lvl = p.level || 1, xp = p.xp || 0, coins = p.coins || 0, streak = p.streak_days || 0;
+    const total = LESSONS.length, done = 0, pct = Math.round(done / total * 100);
+    const d = new Date();
+    const dateStr = "Сегодня · " + d.getDate() + "\u00A0" + d.toLocaleDateString("ru-RU", { month: "long" });
     $topR.innerHTML =
       '<div class="chips">'
       + '<span class="chip">LVL <b>' + lvl + '</b></span>'
       + '<span class="chip">' + ic("bolt", "ic lime") + '<b>' + xp + '</b></span>'
-      + '<span class="chip">' + ic("coin", "ic") + '<b>' + coins + '</b></span>'
-      + '</div>';
-    const R = 27, C = (2 * Math.PI * R).toFixed(1);
+      + '</div>'
+      + (state.demo ? '<span class="chip">ДЕМО</span>' : "");
+    const sWord = ruPlural(streak, "день", "дня", "дней");
     $content.innerHTML =
       '<div class="screen">'
-      + '<div class="hero stagger" style="--d:0ms">'
-      + '<div class="avatar-wrap">'
-      + '<svg class="ring" viewBox="0 0 60 60" aria-hidden="true"><circle class="ring-track" cx="30" cy="30" r="' + R + '"/>'
-      + '<circle class="ring-fill" cx="30" cy="30" r="' + R + '" style="stroke-dasharray:' + C + ';stroke-dashoffset:' + C + '"/></svg>'
-      + '<div class="avatar" aria-hidden="true">' + esc(String(name)[0].toUpperCase()) + '</div>'
-      + '</div>'
-      + '<div class="who">'
-      + '<div class="nick"><bdi>' + esc(name) + '</bdi></div>'
-      + '<div class="tag"><bdi>' + esc(uname) + '</bdi></div>'
-      + '<div class="mono lime done-line">Профиль собран · 3/3</div>'
-      + '</div>'
-      + '</div>'
-      + '<div class="stats stagger" style="--d:60ms">' + statCell(lvl, "Уровень") + statCell(xp, "XP") + statCell(coins, "Монеты") + '</div>'
-      + '<div class="streak stagger" style="--d:120ms">'
-      + '<span class="flame" aria-hidden="true">' + ic("flame", "ic amber") + '</span>'
-      + '<div class="streak-info">'
-      + '<div class="streak-num"><b data-count="' + streak + '">' + (REDUCED ? streak : 0) + '</b> дн. подряд</div>'
+      // Плакат — ведущий блок (choreograph: lead)
+      + '<section class="poster stagger" style="--d:' + HOME_D[0] + 'ms" aria-label="Профиль и стрик">'
+      + '<div class="p-date mono">' + dateStr + '</div>'
+      + '<h1 class="p-greet"><bdi>' + esc(name) + '.</bdi></h1>'
+      + '<div class="p-streak"><b data-count="' + streak + '">' + (REDUCED ? streak : 0) + '</b>'
+      + '<span>' + sWord + ' подряд</span></div>'
+      + (streak === 0 ? '<div class="p-hint mono">Первый квест зажжёт\u00A0огонь</div>' : '')
       + '<div class="week" aria-hidden="true">' + weekHtml(streak) + '</div>'
-      + '<div class="mono sub">Первый квест зажжёт огонь</div>'
+      + '</section>'
+      // Квест дня
+      + '<div class="sect stagger" style="--d:' + HOME_D[1] + 'ms"><span class="mono">Квест дня</span></div>'
+      + '<section class="qcard stagger" style="--d:' + HOME_D[1] + 'ms" aria-label="Квест дня">'
+      + '<div class="chiprow"><span class="mono lime">Модуль 1</span><span class="mono">База</span></div>'
+      + '<h2 class="qst">История возникновения нейросетей</h2>'
+      + '<p class="qmeta mono">5 уроков · ~15\u00A0мин · ' + done + ' из ' + total + ' · ' + pct + '%</p>'
+      + '<button type="button" class="btn-cta" id="openQuest"><span>Продолжить</span>' + ic("arrow", "ic") + '</button>'
+      + '</section>'
+      // Статистика
+      + '<div class="sect stagger" style="--d:' + HOME_D[2] + 'ms"><span class="mono">Статистика</span></div>'
+      + '<div class="stats stagger" style="--d:' + HOME_D[2] + 'ms">'
+      + statCell(lvl, "Уровень") + statCell(xp, "XP") + statCell(coins, "Монеты")
       + '</div>'
-      + '</div>'
-      + '<div class="hud stagger" style="--d:180ms">'
-      + '<span class="tagchip mono">Скоро</span>'
-      + '<h2 class="qst">Квест дня · Модуль 1</h2>'
-      + '<p class="qbody">«История возникновения нейросетей»: как идея 1943 года дошла до ChatGPT. Твоя цель: ' + esc(p.goal || "не выбрана") + '.</p>'
-      + '<div class="pbar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Прогресс модуля"><i></i></div>'
-      + '<div class="mono sub">Старт — в следующем обновлении</div>'
-      + '</div>'
-      + '<p class="hintline stagger" style="--d:240ms">Профиль создан автоматически — ты не ввёл ни одного символа.</p>'
+      + '<div class="goal-line mono stagger" style="--d:' + HOME_D[3] + 'ms">Цель: ' + esc(p.goal || "не выбрана") + '</div>'
       + '<div class="spacer"></div>'
       + '<p class="vline">' + (state.demo ? "демо-данные хранятся на устройстве" : "синхронизировано с базой") + ' · ' + APP_VERSION + '</p>'
       + '</div>';
     $footer.innerHTML = "";
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      const ring = $content.querySelector(".ring-fill");
-      if (ring) ring.style.strokeDashoffset = "0";
       $content.querySelectorAll("[data-count]").forEach((el) => countUp(el, +el.dataset.count));
     }));
     updateEdges();
-    announce("Профиль готов");
+    announce("Экран «Сегодня» готов");
   }
+
+  // ===== Шит «Программа модуля» =====
+  function buildLessons() {
+    let out = "";
+    LESSONS.forEach((t, i) => {
+      out += '<li class="lesson"><span class="l-num mono" aria-hidden="true">' + pad(i + 1) + '</span>'
+        + '<span class="l-name">' + esc(t) + '</span>'
+        + '<span class="l-lock mono">скоро' + ic("lock") + '</span></li>';
+    });
+    $lessons.innerHTML = out;
+  }
+  function openSheet() {
+    if (state.sheet) return;
+    state.sheet = true;
+    lastFocus = document.activeElement;
+    $sheet.style.transition = "";
+    $sheet.style.transform = "";
+    $layer.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => $layer.classList.add("open")));
+    haptic("light");
+    syncBack();
+    announce("Программа модуля открыта");
+    document.getElementById("sheetClose").focus();
+  }
+  function closeSheet() {
+    if (!state.sheet) return;
+    state.sheet = false;
+    $layer.classList.remove("open");
+    const t = REDUCED ? 0 : 340;
+    setTimeout(() => { $layer.hidden = true; }, t);
+    syncBack();
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+    announce("Программа модуля закрыта");
+  }
+  // Drag-to-dismiss (gestures/STANDARDS: 1:1 + velocity > 0.2 px/мс + резина после 140px)
+  let sdrag = null;
+  $grab.addEventListener("pointerdown", (e) => {
+    if (REDUCED || state.lock) return;
+    sdrag = { id: e.pointerId, y0: e.clientY, y: e.clientY, py: e.clientY, t: performance.now(), pt: performance.now() };
+    $sheet.style.transition = "none";
+    try { $grab.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  $grab.addEventListener("pointermove", (e) => {
+    if (!sdrag || e.pointerId !== sdrag.id) return;
+    sdrag.py = sdrag.y;
+    sdrag.y = e.clientY;
+    sdrag.t = performance.now();
+    let dy = e.clientY - sdrag.y0;
+    if (dy < 0) dy = 0;
+    if (dy > 140) dy = 140 + (dy - 140) * 0.4;
+    $sheet.style.transform = "translateY(" + dy + "px)";
+  });
+  function endSheetDrag(e, cancelled) {
+    if (!sdrag || (e && e.pointerId !== undefined && e.pointerId !== sdrag.id)) return;
+    const d = sdrag;
+    sdrag = null;
+    $sheet.style.transition = "transform 240ms cubic-bezier(.32,.72,0,1)";
+    const dy = d.y - d.y0;
+    if (cancelled) { $sheet.style.transform = "translateY(0)"; return; }
+    const dt = Math.max(1, d.t - d.pt);
+    const v = (d.y - d.py) / dt; // мгновенная скорость, px/мс (STANDARDS: жесты решает velocity)
+    if (dy > 110 || v > 0.2) {
+      $sheet.style.transform = "translateY(100%)";
+      setTimeout(closeSheet, 240);
+    } else {
+      $sheet.style.transform = "translateY(0)";
+    }
+  }
+  $grab.addEventListener("pointerup", (e) => endSheetDrag(e, false));
+  $grab.addEventListener("pointercancel", (e) => endSheetDrag(e, true));
+  document.getElementById("scrim").addEventListener("click", closeSheet);
+  document.getElementById("sheetClose").addEventListener("click", closeSheet);
+  // Простой фокус-ловушка в шите (Tab не выходит наружу)
+  $layer.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab") return;
+    const f = $sheet.querySelectorAll("button, [href], [tabindex]:not([tabindex='-1'])");
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
 
   // ===== Действия =====
   function pick(idx) {
@@ -951,7 +1098,7 @@
         state.demo = !!d.demo;
         state.lock = false;
         notifySuccess();
-        renderProfile();
+        renderHome();
         return;
       } catch (e) { /* сервер недоступен — сохраняем локально */ }
     }
@@ -960,15 +1107,15 @@
     persistDemo();
     state.lock = false;
     notifySuccess();
-    renderProfile();
+    renderHome();
   }
   function render() {
     if (!state.profile) { renderSplash(); return; }
-    if (state.profile.onboarded) { state.step = 0; state.picked = -1; renderProfile(); }
+    if (state.profile.onboarded) { state.step = 0; state.picked = -1; renderHome(); }
     else { state.step = 0; state.picked = -1; renderOnboarding(0); }
   }
 
-  // ===== Свайп между вопросами (D-16: трекинг 1:1 + velocity + rubber-band) =====
+  // ===== Свайп между вопросами (1:1 + velocity + rubber-band) =====
   let drag = null;
   function rubber(x) {
     const dim = $content.clientWidth || 320, c = 0.55;
@@ -1040,6 +1187,7 @@
     if (suppressClick) { suppressClick = false; e.preventDefault(); e.stopPropagation(); return; }
     const opt = e.target.closest("[data-idx]");
     if (opt) pick(+opt.dataset.idx);
+    if (e.target.closest("#openQuest")) openSheet();
   }, true);
   $footer.addEventListener("click", (e) => {
     if (e.target.closest("#next")) { goNext(); return; }
@@ -1047,12 +1195,13 @@
     if (e.target.closest("#back")) goBack();
   });
   window.addEventListener("keydown", (e) => {
+    if (state.sheet) { if (e.key === "Escape") closeSheet(); return; }
     if (state.screen !== "onboarding") return;
     if (e.key === "ArrowRight") goNext();
     else if (e.key === "ArrowLeft") goBack();
   });
   if (tg && tg.BackButton) {
-    try { tg.BackButton.onClick(() => goBack()); } catch (e) {}
+    try { tg.BackButton.onClick(() => backAction()); } catch (e) {}
   }
 
   // ===== Аутентификация и запуск =====
@@ -1079,6 +1228,7 @@
   async function init() {
     try {
       tgSetup();
+      buildLessons();
       renderSplash();
       const t0 = performance.now();
       runSplashStages();
