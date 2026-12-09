@@ -8,7 +8,7 @@
 <title>НейроКвест</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  /* ============ Токены: примитивы (v0.4 «Плакат», все пары измерены WCAG-скриптом) ============ */
+  /* ============ Токены: примитивы (v0.5, все пары измерены WCAG-скриптом) ============ */
   :root {
     color-scheme: dark;
     --zinc-950: #09090B;
@@ -33,11 +33,12 @@
     /* ============ Движение (review-animations/STANDARDS) ============ */
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-spring: cubic-bezier(0.2, 0, 0, 1);
-    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* iOS-кривая для шита */
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
     --t-press: 150ms;
     --t-ui: 200ms;
     --t-move: 260ms;
     --t-sheet: 320ms;         /* ≤500мс — документированное исключение для шитов */
+    --t-toast: 280ms;
 
     /* ============ Сетка 4px ============ */
     --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px;
@@ -47,7 +48,6 @@
     --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-cta: 2px;
 
     /* ============ Типографика: шкала 1.200 (Minor Third), base 16 ============ */
-    /* 14 / 16 / 20 / 24 / 28 / 34 / 40 — расчёт: scripts/type_scale.py */
     --fs-sm: 0.875rem;        /* 14px, LH 1.3 */
     --fs-base: 1rem;          /* 16px, LH 1.25 */
     --fs-md: 1.25rem;         /* 20px, LH 1.25 */
@@ -77,7 +77,6 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-  /* Зернистость (глубина без градиентного клише) */
   body::after {
     content: "";
     position: fixed;
@@ -105,7 +104,8 @@
     .btn-primary:not(:disabled):hover { filter: brightness(1.05); }
     .btn-ghost:hover { color: var(--text); }
     .skip:hover { color: var(--text-2); }
-    .lesson:hover { background: var(--elev); }
+    .map-row:hover:not([disabled]) { background: var(--elev); }
+    .toast:hover { border-color: var(--text-3); }
   }
 
   /* ============ Каркас 100vh ============ */
@@ -167,7 +167,7 @@
     overscroll-behavior: contain;
     touch-action: pan-y;
     scrollbar-width: none;
-    padding: 0; /* секции управляют своими полями; постер — full-bleed */
+    padding: 0;
   }
   .content::-webkit-scrollbar { display: none; }
   .fade {
@@ -194,7 +194,6 @@
 
   .screen { display: flex; flex-direction: column; min-height: 100%; }
   .spacer { flex: 1; }
-  .pad { padding-left: var(--s5); padding-right: var(--s5); }
 
   .mono {
     font-family: var(--font-mono);
@@ -207,7 +206,7 @@
   }
   .mono.lime { color: var(--lime); }
 
-  /* ============ Вход (choreograph: один вход на контейнер, не-равномерные задержки) ============ */
+  /* Вход: онбординг (rare) — stagger; «Сегодня» (tens/day) — fade-only 150мс (remove-animations) */
   .stagger {
     opacity: 0;
     transform: translateY(8px);
@@ -215,6 +214,45 @@
     animation-delay: var(--d, 0ms);
   }
   @keyframes rise { to { opacity: 1; transform: none; } }
+  .fin { opacity: 0; animation: fin 150ms var(--ease-out) forwards; animation-delay: var(--d, 0ms); }
+  @keyframes fin { to { opacity: 1; } } /* to задан явно: неявный to = текущее 0 → вечная невидимость */
+
+  /* ============ Тосты (паттерны ask-sonner: один активный, авто-скрытие, свайп вверх) ============ */
+  .toast-wrap {
+    position: absolute;
+    top: calc(var(--s2) + env(safe-area-inset-top, 0px));
+    left: 0; right: 0;
+    z-index: 50;
+    display: flex;
+    justify-content: center;
+    padding: 0 var(--s4);
+    pointer-events: none;
+  }
+  .toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s3);
+    max-width: 100%;
+    background: var(--elev);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+    padding: var(--s3) var(--s4);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    transform: translateY(-12px);
+    opacity: 0;
+    transition: transform var(--t-toast) var(--ease-spring), opacity var(--t-ui) ease;
+    touch-action: none;
+    cursor: pointer;
+  }
+  .toast.on { transform: none; opacity: 1; }
+  .toast.out { transform: translateY(-8px); opacity: 0; }
+  .toast .t-ic { flex: none; margin-top: 2px; color: var(--lime); }
+  .toast.err .t-ic { color: var(--red); }
+  .toast.info .t-ic { color: var(--amber); }
+  .t-body { min-width: 0; }
+  .t-title { font-weight: 700; font-size: var(--fs-base); line-height: 1.3; }
+  .t-desc { color: var(--text-2); font-size: var(--fs-sm); margin-top: 2px; line-height: 1.35; overflow-wrap: anywhere; }
 
   /* ============ Сплэш ============ */
   .splash {
@@ -301,7 +339,7 @@
     gap: var(--s3);
     width: 100%;
     min-height: 52px;
-    text-align: left;
+    text-align: start;
     background: var(--surface);
     border: 1px solid var(--line-strong);
     border-radius: var(--r-md);
@@ -328,6 +366,7 @@
   }
   .option[aria-pressed="true"] .o-check { opacity: 1; transform: none; }
   .o-check .ic { width: 18px; height: 18px; }
+  .o-mark { flex: none; min-width: 2ch; }
 
   /* ============ Кнопки ============ */
   .btn-primary {
@@ -384,8 +423,9 @@
   .ic.lime { color: var(--lime); }
   .ic.amber { color: var(--amber); }
   .ic.ink { color: var(--ink); }
+  .ic.red { color: var(--red); }
 
-  /* ============ «Сегодня» — плакат (v0.4) ============ */
+  /* ============ «Сегодня» — плакат ============ */
   .poster {
     background: var(--lime);
     color: var(--ink);
@@ -421,6 +461,7 @@
   .sect { display: flex; align-items: center; gap: var(--s3); margin: var(--s6) var(--s5) var(--s3); }
   .sect::after { content: ""; flex: 1; height: 1px; background: var(--line); }
   .sect .mono { color: var(--lime); }
+  .sect-count { color: var(--text-3); }
 
   .qcard { border-block: 2px solid var(--lime); padding: var(--s4) var(--s5); }
   .chiprow { display: flex; gap: var(--s3); flex-wrap: wrap; }
@@ -433,6 +474,8 @@
     text-wrap: balance;
   }
   .qmeta { margin-top: var(--s2); }
+  .qbar { height: 4px; background: var(--surface); margin-top: var(--s3); border-radius: 99px; overflow: hidden; }
+  .qbar i { display: block; height: 100%; background: var(--lime); border-radius: 99px; }
   .btn-cta {
     display: flex;
     align-items: center;
@@ -459,7 +502,7 @@
     padding: var(--s4) 0;
   }
   .stat { text-align: center; min-width: 0; }
-  .stat + .stat { border-left: 1px solid var(--line); }
+  .stat + .stat { border-inline-start: 1px solid var(--line); }
   .stat .num {
     font-size: var(--fs-lg);
     font-weight: 800;
@@ -471,7 +514,129 @@
   .goal-line { margin: var(--s4) var(--s5) 0; }
   .vline { font-size: var(--fs-sm); color: var(--text-3); text-align: center; padding: var(--s3) 0 var(--s5); }
 
-  /* ============ Шит «Программа модуля» ============ */
+  /* Дневник */
+  .diary { margin: 0 var(--s5); }
+  .d-row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s3);
+    padding: var(--s3) 0;
+    border-top: 1px solid var(--line);
+    min-width: 0;
+  }
+  .d-row:first-child { border-top: none; }
+  .d-date { flex: none; min-width: 5ch; }
+  .d-name { flex: 1; min-width: 0; font-weight: 600; font-size: var(--fs-sm); line-height: 1.4; overflow-wrap: anywhere; }
+  .d-xp { flex: none; color: var(--lime); font-variant-numeric: tabular-nums; }
+  .d-empty { color: var(--text-3); font-size: var(--fs-sm); padding: var(--s2) 0 var(--s1); }
+
+  /* ============ Квест-раннер ============ */
+  .run { display: flex; flex-direction: column; min-height: 100%; padding: var(--s4) var(--s5) var(--s5); }
+  .r-label { display: flex; align-items: center; gap: var(--s3); }
+  .r-label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .r-label .mono { color: var(--lime); }
+  .c-title {
+    font-size: var(--fs-xl);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.18;
+    margin-top: var(--s4);
+    text-wrap: balance;
+  }
+  .c-body { margin-top: var(--s3); color: var(--text-2); font-size: var(--fs-base); line-height: 1.62; }
+  .c-body b { color: var(--text); font-weight: 700; }
+  .c-body p + p { margin-top: var(--s3); }
+  .mini {
+    margin-top: var(--s4);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-inline-start: 3px solid var(--lime);
+    border-radius: var(--r-md);
+    padding: var(--s4);
+  }
+  .mini .q { font-weight: 700; line-height: 1.45; }
+  .mini .a { margin-top: var(--s2); color: var(--text-2); font-size: var(--fs-sm); line-height: 1.5; }
+  .ptask { margin-top: var(--s3); color: var(--text); line-height: 1.55; }
+  .t-in {
+    width: 100%;
+    min-height: 132px;
+    margin-top: var(--s4);
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+    padding: var(--s3) var(--s4);
+    color: var(--text);
+    font: inherit;
+    line-height: 1.5;
+    resize: vertical;
+  }
+  .t-meta { display: flex; justify-content: space-between; gap: var(--s3); margin-top: var(--s2); }
+  .t-err { color: var(--red); font-size: var(--fs-sm); line-height: 1.4; margin-top: var(--s2); }
+  .t-hint {
+    margin-top: var(--s2);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: var(--s3) var(--s4);
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+  }
+  .t-hint b { color: var(--text); }
+  details.demo { margin-top: var(--s3); }
+  details.demo summary { cursor: pointer; list-style: none; }
+  details.demo summary::-webkit-details-marker { display: none; }
+  details.demo summary .mono { color: var(--lime); }
+  details.demo .demo-body { margin-top: var(--s2); }
+  .qz-q { font-size: var(--fs-md); font-weight: 800; line-height: 1.35; margin-top: var(--s3); text-wrap: balance; }
+  .qz-res { list-style: none; margin-top: var(--s4); }
+  .qz-res li { padding: var(--s3) 0; border-top: 1px solid var(--line); }
+  .qz-res li:first-child { border-top: none; }
+  .qz-res .rq { font-weight: 700; line-height: 1.4; font-size: var(--fs-sm); }
+  .qz-res .ra { margin-top: var(--s1); font-size: var(--fs-sm); line-height: 1.45; }
+  .qz-res .why { margin-top: var(--s1); color: var(--text-2); font-size: var(--fs-sm); line-height: 1.5; }
+  .score-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s2);
+    padding: var(--s2) var(--s4);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    margin-top: var(--s3);
+  }
+  /* Вердикт — редкий момент награды (delight-бюджет find-animation-opportunities) */
+  .verdict { text-align: center; padding-top: var(--s6); }
+  .v-ring {
+    width: 84px; height: 84px;
+    border-radius: 999px;
+    border: 2px solid var(--lime);
+    display: grid;
+    place-items: center;
+    margin: 0 auto;
+    color: var(--lime);
+    animation: vpop 420ms var(--ease-spring);
+  }
+  .v-ring .ic { width: 34px; height: 34px; }
+  @keyframes vpop { from { transform: scale(0.5); opacity: 0; } }
+  .v-title { font-size: var(--fs-2xl); font-weight: 800; letter-spacing: -0.02em; margin-top: var(--s4); }
+  .v-sub { color: var(--text-2); font-size: var(--fs-sm); margin-top: var(--s1); }
+  .v-rows { margin: var(--s5) auto 0; max-width: 320px; display: flex; flex-direction: column; gap: var(--s1); }
+  .v-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s3);
+    padding: var(--s3) var(--s4);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    min-width: 0;
+  }
+  .v-row .mono { color: var(--text-2); }
+  .v-row b { font-variant-numeric: tabular-nums; font-size: var(--fs-md); letter-spacing: -0.01em; }
+  .v-actions { margin-top: var(--s5); display: flex; flex-direction: column; gap: var(--s3); }
+
+  /* ============ Шит «Программа обучения» ============ */
   .sheet-layer { position: absolute; inset: 0; z-index: 40; }
   .sheet-layer[hidden] { display: none; }
   .scrim {
@@ -487,7 +652,7 @@
   .sheet {
     position: absolute;
     left: 0; right: 0; bottom: 0;
-    max-height: 82%;
+    max-height: 84%;
     display: flex;
     flex-direction: column;
     background: var(--surface);
@@ -516,28 +681,37 @@
     transition: transform var(--t-press) var(--ease-out);
   }
   .close:active { transform: scale(0.94); }
-  .lessons { list-style: none; margin-top: var(--s4); overflow-y: auto; scrollbar-width: none; }
-  .lessons::-webkit-scrollbar { display: none; }
-  .lesson {
+  .map-body { margin-top: var(--s3); overflow-y: auto; scrollbar-width: none; }
+  .map-body::-webkit-scrollbar { display: none; }
+  .m-label { display: flex; align-items: center; gap: var(--s3); margin: var(--s4) 0 var(--s1); }
+  .m-label .mono { color: var(--lime); }
+  .m-label .mono.dim { color: var(--text-3); }
+  .map-row {
     display: flex;
     align-items: center;
     gap: var(--s3);
+    width: 100%;
     min-height: 52px;
     padding: var(--s2) var(--s3);
     border-radius: var(--r-md);
     border-top: 1px solid var(--line);
+    background: none;
+    border-inline: none;
+    border-bottom: none;
+    color: var(--text);
+    text-align: start;
+    cursor: pointer;
+    transition: background var(--t-press) ease;
   }
-  .lesson:first-child { border-top: none; }
-  .l-num { flex: none; min-width: 2ch; }
-  .l-name { flex: 1; min-width: 0; font-weight: 600; font-size: var(--fs-base); line-height: 1.35; }
-  .l-lock {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s1);
-    color: var(--text-3);
-  }
-  .l-lock .ic { width: 14px; height: 14px; }
+  .map-row:disabled { cursor: default; }
+  .map-row .l-num { flex: none; min-width: 3ch; }
+  .map-row.done .l-num { color: var(--lime); }
+  .mr-name { flex: 1; min-width: 0; font-weight: 600; font-size: var(--fs-base); line-height: 1.35; }
+  .map-row.done .mr-name { color: var(--text-2); }
+  .mr-time { flex: none; }
+  .mr-state { flex: none; display: inline-flex; color: var(--text-3); }
+  .map-row.done .mr-state, .map-row.open .mr-state { color: var(--lime); }
+  .mr-state .ic { width: 16px; height: 16px; }
   .sheet-note { flex: none; text-align: center; margin-top: var(--s3); }
 
   /* ============ Скелетон ============ */
@@ -564,9 +738,10 @@
     white-space: nowrap;
   }
 
-  /* ============ Reduced motion: мягче, не ноль (STANDARDS §Accessibility) ============ */
+  /* ============ Reduced motion: мягче, не ноль ============ */
   @media (prefers-reduced-motion: reduce) {
     .stagger { animation: none; opacity: 1; transform: none; }
+    .fin { animation: none; opacity: 1; }
     .qwrap { transition: none; }
     .qwrap.from-r, .qwrap.from-l { opacity: 1; transform: none; }
     .splash { animation: none; }
@@ -577,12 +752,13 @@
     .mark-anim .e { animation: none; stroke-dashoffset: 0; }
     .mark-anim .nd, .mark-anim .core { animation: none; opacity: 1; transform: none; }
     .option, .btn-primary, .btn-ghost, .btn-cta, .skip, .close { transition-duration: 1ms; }
+    .toast { transition-duration: 1ms; }
+    .v-ring { animation: none; }
   }
   @media (prefers-contrast: more) {
     :root { --line: rgba(255, 255, 255, 0.22); }
     .p-date, .p-hint { color: rgba(10, 10, 11, 0.8); }
   }
-  /* Компакт-режим: низкие экраны и альбомная ориентация */
   @media (max-height: 560px) {
     :root { --fs-2xl: 24px; --fs-lg: 20px; }
     .topbar { min-height: 44px; }
@@ -594,6 +770,8 @@
     .footer { padding-top: var(--s2); padding-bottom: calc(var(--s2) + env(safe-area-inset-bottom, 0px)); }
     .splash { gap: var(--s4); }
     .qwrap { padding: var(--s3) var(--s5) var(--s4); }
+    .t-in { min-height: 96px; }
+    .v-ring { width: 68px; height: 68px; }
   }
 </style>
 </head>
@@ -610,22 +788,25 @@
   </div>
   <footer class="footer" id="footer"></footer>
 
-  <!-- Шит «Программа модуля»: статичная разметка для фокус-менеджмента -->
+  <!-- Тосты: один активный, верх, свайп вверх — паттерны ask-sonner -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <!-- Шит «Программа обучения»: статичная разметка для фокус-менеджмента -->
   <div class="sheet-layer" id="sheetLayer" hidden>
     <button class="scrim" id="scrim" tabindex="-1" aria-label="Закрыть программу"></button>
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" id="sheet">
       <div class="grab" id="grab" aria-hidden="true"></div>
       <div class="sheet-head">
         <div>
-          <span class="mono lime">Модуль 1 · База</span>
-          <h2 class="sheet-title" id="sheetTitle">Программа модуля</h2>
+          <span class="mono lime" id="sheetChip">Программа · v1.0</span>
+          <h2 class="sheet-title" id="sheetTitle">Программа обучения</h2>
         </div>
         <button class="close" id="sheetClose" aria-label="Закрыть программу">
           <svg viewBox="0 0 24 24" fill="none" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
       </div>
-      <ol class="lessons" id="lessons"></ol>
-      <p class="mono sheet-note">Уроки откроются в следующем&nbsp;обновлении</p>
+      <div class="map-body" id="mapBody"></div>
+      <p class="mono sheet-note" id="sheetNote"></p>
     </div>
   </div>
 </div>
@@ -635,27 +816,23 @@
   // Адрес бэкенда появится в задаче W0-07 (хостинг 24/7).
   // Пустая строка = демо-режим: всё работает локально, данные в localStorage.
   const API_BASE = "";
-  const APP_VERSION = "v0.4";
-  const LS_KEY = "nq_demo_profile_v2"; // тот же ключ: данные демо-режима сохраняются
+  const APP_VERSION = "v0.5";
+  const LS_KEY = "nq_demo_profile_v3";   // v3: + progress/diary/activities (миграция с v2)
   const SPLASH_MIN_MS = 1100;
   const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const LEVEL_STEP = 300;   // черновик для W1-09: уровень = floor(xp/300)+1; пока нет решения — константа
+  const REWARD_XP = 100;    // таблица 13 спецификации: за зачёт темы
+  const REWARD_COINS = 20;
+  const QUIZ_PASS = 3;      // зачёт теста: не менее 3 верных из 4
 
   const QUESTIONS = [
     { key: "age_group", title: "Сколько тебе лет?", options: ["10–12 лет", "13–15 лет", "16–17 лет", "18 и старше"] },
     { key: "goal", title: "Зачем тебе нейросети?", options: ["Сдать ОГЭ/ЕГЭ", "Интересно самому", "Научные конкурсы", "Свой проект с ИИ"] },
     { key: "fav_format", title: "Как учиться нравится больше?", options: ["Короткие карточки", "Практика с ИИ", "Тесты и дуэли", "Истории и квесты"] },
   ];
-  // Черновые названия уроков Модуля 1 — финализируются в W1-04 (контент программы)
-  const LESSONS = [
-    "От перцептрона к нейрону",
-    "Как сеть учится на ошибках",
-    "Зимы и возрождение ИИ",
-    "2012: момент AlexNet",
-    "Трансформеры и эра GPT",
-  ];
   // Не-равномерные задержки входа (choreograph: запрет метронома)
-  const HOME_D = [0, 60, 130, 220];
   const ONB_D = [40, 72, 112, 160];
+  const HOME_D = [0, 40, 80, 120, 160]; // fade-only (remove-animations: tens/day)
 
   const $content = document.getElementById("content");
   const $topbar = document.getElementById("topbar");
@@ -667,9 +844,15 @@
   const $layer = document.getElementById("sheetLayer");
   const $sheet = document.getElementById("sheet");
   const $grab = document.getElementById("grab");
-  const $lessons = document.getElementById("lessons");
+  const $mapBody = document.getElementById("mapBody");
+  const $sheetNote = document.getElementById("sheetNote");
+  const $toastWrap = document.getElementById("toastWrap");
   const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-  let state = { screen: "splash", profile: null, demo: false, step: 0, answers: {}, picked: -1, lock: false, sheet: false };
+  let state = {
+    screen: "splash", profile: null, demo: false,
+    step: 0, answers: {}, picked: -1, lock: false,
+    sheet: false, run: null,
+  };
   let suppressClick = false;
   let lastFocus = null;
 
@@ -679,21 +862,32 @@
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
     }[c]));
   }
+  // **жирный** из исходника программы → <b> (контент наш, после esc)
+  function md(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "</p><p>"); }
+  // то же с <br> вместо абзацев — для демо-образцов в одну колонку
+  function mdBr(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>"); }
   function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
   function pad(n) { return String(n).padStart(2, "0"); }
   function announce(msg) { $live.textContent = msg; }
   function haptic(kind) {
     try { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(kind || "light"); } catch (e) {}
   }
-  function notifySuccess() {
-    try { if (tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred) tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
+  function notify(kind) {
+    try { if (tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred) tg.HapticFeedback.notificationOccurred(kind); } catch (e) {}
   }
-  // Русские множественные: 1 день / 2 дня / 5 дней (break-ui: «1 days» — провал)
   function ruPlural(n, one, few, many) {
     const m10 = n % 10, m100 = n % 100;
     if (m10 === 1 && m100 !== 11) return one;
     if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
     return many;
+  }
+  function todayISO(d) {
+    const t = d || new Date();
+    return t.getFullYear() + "-" + pad(t.getMonth() + 1) + "-" + pad(t.getDate());
+  }
+  function fmtDate(iso) {
+    const p = iso.split("-");
+    return p[2] + "." + p[1];
   }
 
   // ===== SVG-иконки (никаких эмодзи в UI) =====
@@ -702,6 +896,8 @@
     switch (name) {
       case "check":
         return open + '<path d="M4 12.5 9.5 18 20 6.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      case "cross":
+        return open + '<path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
       case "arrow":
         return open + '<path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       case "back":
@@ -714,6 +910,10 @@
         return open + '<circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M12.8 7.5 9.5 12.8h2.6L11.2 16.5 14.5 11.2h-2.6l.9-3.7Z" fill="currentColor"/></svg>';
       case "lock":
         return open + '<rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.8"/></svg>';
+      case "play":
+        return open + '<path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor"/></svg>';
+      case "info":
+        return open + '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.5V17M12 7.2v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
     }
     return "";
   }
@@ -737,7 +937,238 @@
   }
   document.getElementById("brandMark").innerHTML = markSvg(22, false);
 
-  // ===== Данные =====
+  // ============================================================
+  // КОНТЕНТ: НейроКвест_Учебная_программа.md v1.0 (2026-12-07).
+  // Модель темы: 5 карточек → практика (keywords) → тест (4 вопроса,
+  // зачёт от 3) → награда 100 XP + 20 монет + стрик. Термины:
+  // модуль = трек, тема = квест, карточка = экран микротеории.
+  // ============================================================
+  const PROGRAM = [
+    {
+      id: "m1", tag: "Модуль 1", title: "История возникновения нейросетей", topics: [
+        {
+          id: "1.1", title: "Что такое нейросеть (и почему она не программа)", time: "~6 мин",
+          cards: [
+            { t: "Идея украдена у мозга", b: "В 1943 году два учёных — Уоррен Маккаллок и Уолтер Питтс — задались вопросом: можно ли описать работу нейрона математикой? Так появилась модель искусственного нейрона. Мозг человека держит около 86 миллиардов нейронов, и его сила — не в самих клетках, а в связях между ними: связи меняются от опыта. Нейросеть — это очень упрощённая копия той же идеи: куча простых «клеток», сила связей между которыми подстраивается под опыт." },
+            { t: "Искусственный нейрон: числа и веса", b: "Искусственный нейрон — это крошечный калькулятор. Он принимает несколько чисел на входе, каждое число умножает на свой **вес** и складывает. Вес — это «насколько я верю этому входу»: большой вес = вход важный, ноль = игнорируй, минус = это наоборот мешает. Если сумма оказалась достаточно большой — нейрон «срабатывает» и передаёт сигнал дальше. Всё. Никакой магии — умножение, сложение, порог." },
+            { t: "Обучение = подгонка весов", b: "Главное отличие нейросети от обычной программы: её не программируют правилами. Вместо этого сети показывают тысячи примеров («вот котик — это котик», «вот собака — это не котик»), и после каждого ответа веса чуть-чуть подкручивают в сторону, которая уменьшает ошибку. Миллионы таких мелких поправок — и связь между пикселями и ответом «кот» сама возникает внутри весов. Это как тренировка: не выучить правила, а набить руку на примерах." },
+            { t: "Слои: от пикселей к «котику»", b: "Один нейрон глуп. Сила появляется, когда нейроны стоят слоями. Первый слой сети, смотрящей на фото, ловит простое: линии и пятна. Второй складывает их в формы: уши, усы, глаза. Третий — в объект: «это кот». Многие слои подряд = **глубокое обучение**. Слово «глубокое» — буквально про количество слоёв, а не про философскую глубину." },
+            { t: "Проверь себя", b: "", mini: { q: "Обычная программа делает то, что программист прописал правилами. А что делает нейросеть?", a: "Нейросеть никому ничего не прописывают — она **учится на примерах**, подгоняя веса, пока ошибка не станет маленькой. Если понял эту фразу — готов к практике." } },
+          ],
+          practice: {
+            task: "Представь, что друг спросил: «Чем нейросеть отличается от обычной программы?» Ответь в 2–3 предложениях своими словами.",
+            need: 3, keywords: ["пример", "обуч", "вес", "ошибк", "правил"],
+            hints: ["Вспомни, откуда берутся правила обычной программы.", "Что происходит с весами после показа примера?", "Кто «ошибается» и как это исправляется?"],
+          },
+          quiz: [
+            { q: "Из чего состоит искусственный нейрон?", opts: ["Из экрана и кнопки", "Из входов, весов и суммы с порогом", "Из базы данных", "Из готовых правил программиста"], a: 1, why: "Нейрон умножает входы на веса и складывает; при достаточно большой сумме срабатывает." },
+            { q: "Что в нейросети меняется во время обучения?", opts: ["Количество слоёв", "Вопросы пользователей", "Веса связей", "Операционная система"], a: 2, why: "Обучение и есть подгонка весов по примерам; структура обычно фиксирована." },
+            { q: "Почему первые слои сети «видят» линии, а последние — «котика»?", opts: ["Слои передают сигнал всё более сложных признаков", "Слои повторяют друг друга", "Так удобнее программисту", "Картинка увеличивается по слоям"], a: 0, why: "Каждый слой строит признаки из признаков предыдущего: линии → формы → объект." },
+            { q: "Откуда взялась сама идея нейросети?", opts: ["Из компьютерных игр", "Из математической модели нейрона мозга (1943)", "Из бухгалтерии", "Из военных радаров"], a: 1, why: "Маккаллок и Питтс в 1943 описали нейрон формулами; нейросеть — упрощение этой идеи." },
+          ],
+        },
+        {
+          id: "1.2", title: "Персептрон (1958): первая машина, которая училась", time: "~6 мин",
+          cards: [
+            { t: "Розенблатт и его железный нейрон", b: "В 1958 году американский психолог Фрэнк Розенблатт построил **перцептрон** — первую машину, которая училась на примерах. Не шутка: это был реальный железный ящик Mark I с 400 фотоэлементами вместо глаз. Ему показывали карточки, а он должен был отличить, что на них нарисовано. Внутри он был устроен ровно как нейрон из прошлой темы: входы, веса, сумма, порог." },
+            { t: "Обучение с помощью моторчиков", b: "Самое смешное в перцептроне — как он «подгонял веса». Весами служили обычные ручки-потенциометры, и когда машина ошибалась, маленькие моторчики физически поворачивали ручки в нужную сторону. Ошибка → сигнал → моторчик крутит вес. Сегодня это делает процессор за миллисекунду, а тогда обучение было буквально механическим — его можно было услышать." },
+            { t: "Хайп на все деньги", b: "Финансируемый ВМС США проект наделал шума: газеты писали, что скоро машины будут ходить, разговаривать, видеть и осознавать себя. Розенблатт верил, что это только начало. Проблема была не в лжи, а в опережении: на деле перцептрон умел отличать простые картинки, и только. Ожидания улетели далеко вперёд возможностей." },
+            { t: "Удар 1969 года: книга Минского и Пейперта", b: "В 1969 году математики Марвин Минский и Сеймур Пейперт выпустили книгу «Перцептроны», где строго показали: однослойный перцептрон принципиально не может решить целый класс простых задач — например, XOR («один из двух, но не оба»). Слоя не хватало. А как обучать многослойные сети, никто знать не знал. Финансирование ИИ резко порезали — началась «зима ИИ»." },
+            { t: "Урок перцептрона", b: "Перцептрон проиграл не потому, что идея была плохой, а потому что одного слоя было мало. Вся история нейросетей дальше — это попытка ответить на один вопрос: **как обучать много слоёв?** Ответ появится только через 17 лет — и его ждёшь в следующей теме.", mini: { q: "Что показала книга Минского и Пейперта?", a: "Ограничения однослойного перцептрона — на классе задач (как XOR) он ошибается **в принципе**, а не «пока плохо считает»." } },
+          ],
+          practice: {
+            task: "Одним абзацем объясни, почему ажиотаж вокруг перцептрона закончился после 1969 года.",
+            need: 3, keywords: ["слой", "минск", "ошибк", "задач", "финанс", "деньг", "ограничен"],
+            hints: ["Какие задачи оказались не по зубам однослойной сети?", "Кто и в каком году это показал?", "Что случилось с деньгами после книги?"],
+          },
+          quiz: [
+            { q: "Что такое перцептрон?", opts: ["Первая обучающаяся машина с нейронной структурой (1958)", "Первый интернет-поисковик", "Первый чат-бот", "Тип процессора"], a: 0, why: "Розенблатт, Mark I, 1958 год, обучение на примерах." },
+            { q: "Чем «веса» перцептрона отличались от современных?", opts: ["Их не было", "Их крутили физические моторчики", "Они хранились в облаке", "Их вводил оператор вручную после каждой ошибки"], a: 1, why: "Потенциометры с моторчиками; обучение было механическим." },
+            { q: "Какую проблему показала книга Минского и Пейперта?", opts: ["Перцептрон слишком дорогой", "Однослойная сеть не решает целый класс задач, как XOR", "Фотоэлементы опасны", "Обучение занимает слишком мало времени"], a: 1, why: "Принципиальное ограничение одного слоя, а не «железные» недостатки." },
+            { q: "Что стало с финансированием нейросетей после 1969 года?", opts: ["Выросло в десять раз", "Не изменилось", "Резко сократилось — началась «зима ИИ»", "Перешло к частным компаниям целиком"], a: 2, why: "Деньги ушли, исследования заморожены на годы." },
+          ],
+        },
+        {
+          id: "1.3", title: "Зима ИИ и возвращение: backpropagation (1969–1986)", time: "~6 мин",
+          cards: [
+            { t: "Что такое зима ИИ", b: "После книги Минского и Пейперта нейросетям стало холодно. Государственные агентства резали гранты, лаборатории закрывались, студенты уходили из направления, а слово «нейросеть» в заявках на финансирование стало почти ругательным. В 1973 году британский отчёт Лайтхилла поставил точку в стране-лидере: обещания не выполняются, деньги — зря. Наступила **«зима ИИ»**: годы, когда идея считалась тупиком." },
+            { t: "Задача, которую никто не мог решить", b: "В чём была настоящая загвоздка? Многослойная сеть умеет во много раз больше однослойной — это было ясно всем. Но ошибка понятна только на выходе: «ответил неверно». А как исправить веса **внутренних** слоёв, которые не видят ни вопрос, ни ответ? Как узнать, какой из миллионов весов «виноват» и насколько? Обучать выход — умели. Обучать середину — не умел никто." },
+            { t: "Идея: ошибка течёт назад", b: "Решение — **backpropagation**, «обратное распространение ошибки». Работает так: считаем ошибку на выходе, затем распределяем «вину» назад по слоям — каждый вес меняется пропорционально своему вкладу в ошибку. Виноват сильно — поправка большая, виноват чуть-чуть — маленькая. В 1986 году Румельхарт, Хинтон и Уильямс опубликовали статью в журнале Nature, где показали: так многослойные сети реально обучаются. Лёд тронулся." },
+            { t: "Почему это не взлетело сразу", b: "Странно, правда: метод есть, сети обучаются — где революция? Не случилось, потому что компьютеры были слишком слабыми. Backprop требует миллионы умножений на каждом шаге обучения. Сети работали, но тренировались неделями на задачках размером с игрушку. Метод ждал железа, как перцептрон ждал многослойности. Идея и мощность должны созреть вместе." },
+            { t: "Проверь себя", b: "", mini: { q: "Почему 1986 год — важная дата, хотя backprop не дал мгновенного прорыва?", a: "Потому что впервые появилось **как** обучать многослойные сети — закрылась та самая задача из карточки К2. Осталось дождаться мощных компьютеров и больших данных." } },
+          ],
+          practice: {
+            task: "Объясни другу, как работает backpropagation, — тремя предложениями без формул.",
+            need: 3, keywords: ["ошибк", "назад", "обратн", "вес", "сло", "вин", "вклад"],
+            hints: ["Где сначала вычисляется ошибка?", "Куда она дальше «течёт»?", "От чего зависит размер поправки каждого веса?"],
+          },
+          quiz: [
+            { q: "Что такое «зима ИИ»?", opts: ["Период отключений электричества", "Годы падения интереса и финансирования нейросетей", "Сезон отключения серверов", "Название конференции"], a: 1, why: "После 1969 года деньги и люди ушли из направления." },
+            { q: "Какую проблему решал backpropagation?", opts: ["Как обучать веса внутренних слоёв многослойной сети", "Как ускорить процессор", "Как собрать больше данных", "Как уменьшить память фотоэлементов"], a: 0, why: "Распределение «вины» за ошибку назад по слоям." },
+            { q: "Кто опубликовал ключевую статью о backpropagation в 1986 году?", opts: ["Минский и Пейперт", "Румельхарт, Хинтон и Уильямс", "Маккаллок и Питтс", "Розенблатт"], a: 1, why: "Статья в Nature; Минский и Пейперт — авторы критики 1969-го." },
+            { q: "Почему после 1986 года не случился мгновенный взрыв?", opts: ["Метод не работал", "Компьютеры были слишком слабыми для больших сетей", "Данные были запрещены", "Идею не поняли"], a: 1, why: "Метод работал, но обучение требовало недоступных тогда вычислительных мощностей." },
+          ],
+        },
+        {
+          id: "1.4", title: "Момент 2012: ImageNet и AlexNet", time: "~6 мин",
+          cards: [
+            { t: "ImageNet: миллион картинок с готовыми ответами", b: "Сети учатся на примерах — а где взять миллионы примеров с готовыми ответами? С 2007 года учёная Фей-Фей Ли с командой собирали **ImageNet**: больше 14 миллионов изображений, размеченных по 22 тысячам категорий («кошка», «спорткар», «манго»). Для обучения сетей сделали конкурс ILSVRC: программы получают незнакомые картинки и должны назвать объект. Побеждает тот, у кого меньше ошибок." },
+            { t: "AlexNet: видеокарты вместо процессоров", b: "В 2012 году трио из Торонто — Крижевский, Суцкевер и их научный руководитель Хинтон — выставили на конкурс глубокую сеть **AlexNet**: 8 слоёв, 60 миллионов параметров. Хитрость в железе: вместо процессоров они обучали сеть на двух игровых видеокартах (GPU). Видеокарта делает тысячи однотипных умножений параллельно — идеально для подгонки весов. Обучение заняло около шести дней вместо месяцев." },
+            { t: "Результат, в который не поверили", b: "AlexNet ошиблась в 15,3% случаев. Второе место — 26,2%. Отрыв в разы на серьёзном конкурсе — такого не видел никто. Участники других команд сначала думали об ошибке в результатах. Мир понял за одну ночь: глубина + большие данные + GPU работают, и работают сильно." },
+            { t: "Что изменилось за один год", b: "После 2012-го всё покатилось: гранты, наймы, все крупные лаборатории переключились на глубокое обучение; за следующие годы ошибка на том же конкурсе упала ниже человеческой. Дальше — распознавание речи, перевод, игры (AlphaGo, 2016), и в конце цепочки — языковые модели, с которыми ты говоришь сегодня. Бум ИИ, в котором мы живём, отсчитывается от этого момента." },
+            { t: "Формула любого прорыва", b: "Собери историю в одну формулу: **старая идея** (backprop, 1986) + **большие данные** (ImageNet) + **доступное железо** (GPU) = **прорыв** (2012). Ничего из трёх по отдельности не сработало бы: без данных сеть не чему показывать, без GPU — не на чем учить, без метода — нечего обучать.", mini: { q: "Чего не хватало перцептрону из этой тройки?", a: "И **данных** на миллионы примеров, и **мощного железа**, и **метода** для многослойности — тройка собралась только к 2012 году." } },
+          ],
+          practice: {
+            task: "Назови три слагаемых формулы прорыва 2012 года и объясни в одном предложении, почему без любого из них не было бы результата.",
+            need: 3, keywords: ["иде", "метод", "данн", "gpu", "видеокарт", "imagenet", "слой"],
+            hints: ["Вспомни три коробки: что учим, на чём учим, чем учим.", "Что случится с сетью без примеров?", "Что случится с обучением без видеокарт?"],
+          },
+          quiz: [
+            { q: "Что такое ImageNet?", opts: ["Программа для рисования", "Огромная база размеченных изображений для обучения сетей", "Название GPU", "Социальная сеть"], a: 1, why: "Свыше 14 млн картинок и 22 тысячи категорий; база для конкурса ILSVRC." },
+            { q: "Чем AlexNet ускорила обучение в 2012 году?", opts: ["Использованием игровых видеокарт (GPU) вместо процессоров", "Уменьшением числа слоёв", "Удалением половины данных", "Новым языком программирования"], a: 0, why: "GPU считают параллельно, обучение заняло около 6 дней." },
+            { q: "Каким был результат AlexNet на конкурсе 2012 года?", opts: ["Ничем не отличался от конкурентов", "Хуже всех", "Ошибка 15,3% против 26,2% у второго места", "Его дисквалифицировали"], a: 2, why: "Отрыв в разы, который убедил мир в глубоком обучении." },
+            { q: "Кто из учёных связан сразу и с backpropagation (1986), и с AlexNet (2012)?", opts: ["Джеффри Хинтон", "Фрэнк Розенблатт", "Фей-Фей Ли", "Уоррен Маккаллок"], a: 0, why: "Хинтон соавтор статьи 1986 года и научный руководитель команды AlexNet." },
+          ],
+        },
+        {
+          id: "1.5", title: "Трансформеры и ChatGPT: история доезжает до тебя", time: "~7 мин",
+          cards: [
+            { t: "Проблема: сети не понимали язык", b: "После 2012-го сети отлично видели картинки, но с текстом были худо-бедно. Почему? Слова зависят от контекста: «ключ» — это и дверное железо, и скрипичный знак, и разгадка задачи. Ранние сети читали предложение как конвейер: слово за словом, забывая начало к концу длинного текста. Для человека это странно, для машины — катастрофа." },
+            { t: "2017: «Attention Is All You Need»", b: "В 2017 году исследователи Google опубликовали статью «Attention Is All You Need» — в ней описан **трансформер**. Его фишка — механизм **внимания**: читая слово, сеть смотрит сразу на все слова вокруг и решает, какие из них важны для смысла этого слова. «Ключ» рядом со «скрипкой» — один смысл, рядом с «замком» — другой. Внимание сделало текст понятным машине." },
+            { t: "GPT: предсказатель следующего слова", b: "GPT — это трансформер с одним занятием: по началу текста предсказать следующее слово. 2018 — GPT-1 (117 миллионов параметров), 2020 — GPT-3 (175 миллиардов). Её обучали предсказывать следующее слово на огромных кусках интернета. Фокус в том, что чтобы хорошо предсказывать, приходится неявно выучить грамматику, факты, стиль — и даже логику. Так «просто предсказатель» стал уметь писать, отвечать и объяснять." },
+            { t: "30 ноября 2022: ChatGPT", b: "В конце 2022 года OpenAI выпустила ChatGPT — ту же модель, но обёрнутую в простой чат, бесплатную и для всех. За два месяца у него появилось около 100 миллионов пользователей — на тот момент быстрее любого приложения в истории. История, которую ты проходил: от моторчиков перцептрона 1958 года до инструмента в кармане у школьника — 64 года." },
+            { t: "Три урока всей этой истории", b: "Урок 1: идея может ждать своей поры десятилетия — перцептрон был прав, просто не вовремя. Урок 2: прорыв всегда сборный — идея + данные + мощности, не хватает одного и всё стоит. Урок 3: ты живёшь в момент, когда технология стала доступной каждому, и можешь научиться ей раньше сверстников — этим и займёмся во втором модуле.", mini: { q: "Что делает механизм внимания?", a: "При чтении каждого слова смотрит на все слова контекста и **взвешивает**, какие важны для смысла." } },
+          ],
+          practice: {
+            task: "Напиши короткий пост «Откуда взялся ChatGPT» — 3–4 предложения, для одноклассников.",
+            need: 3, keywords: ["перцептрон", "1958", "backprop", "ошибк", "2012", "alexnet", "трансформер", "внимани", "gpt", "обуч"],
+            hints: ["Попробуй пройтись по датам: 1958 → 1986 → 2012 → 2017 → 2022.", "Назови одну причину зимы ИИ.", "Закончи тем, что стало возможным благодаря трём слагаемым прорыва."],
+          },
+          quiz: [
+            { q: "Что делает механизм внимания в трансформере?", opts: ["Смотрит на все слова контекста и взвешивает их важность", "Переводит текст на английский", "Сжимает картинки", "Удаляет лишние слова из запроса"], a: 0, why: "Поэтому «ключ» рядом со «скрипкой» и «замком» понимается по-разному." },
+            { q: "Чем занималась GPT при обучении?", opts: ["Играла в шахматы", "Предсказывала следующее слово в тексте", "Разбирала фотографии", "Сортировала сайты"], a: 1, why: "Из предсказания следующего слова выросли все её умения." },
+            { q: "Как быстро ChatGPT достиг 100 миллионов пользователей?", opts: ["За 10 лет", "За 2 месяца", "За 5 лет", "За неделю"], a: 1, why: "Около 100 млн за два месяца, рекорд скорости роста на тот момент." },
+            { q: "Какой год в истории нейросетей — «момент возвращения» после зимы?", opts: ["1969", "1986", "1943", "2022"], a: 1, why: "Статья о backpropagation вернула многослойные сети в науку." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "m2", tag: "Модуль 2", title: "Основы промптинга", topics: [
+        {
+          id: "2.1", title: "Промпт: инструкция, от которой зависит всё", time: "~6 мин",
+          cards: [
+            { t: "Что такое промпт", b: "**Промпт** — это любой текст, который ты пишешь нейросети. Вопрос, задание, просьба — всё это промпты. Нейросеть работает как очень старательный исполнитель без возможности переспросить: она делает ровно то, что ты попросил, а не то, что ты имел в виду. Поэтому промпт — не «вопрос», а **инструкция**: чем она точнее, тем полезнее результат." },
+            { t: "Нейросеть не читает мысли", b: "Внутри модель предсказывает правдоподобное продолжение твоего запроса. Написал «расскажи про Рим» — она не знает, нужен тебе школьный доклад, маршрут по городу или легенда о Цезаре, — и выдаёт «средний» ответ для всех случаев сразу. Правило простое: **мусор на входе — мусор на выходе**. Расплывчатый запрос гарантированно даёт расплывчатый ответ." },
+            { t: "До и после: одна и та же задача", b: "Сравни два запроса. Слабый: «расскажи про Древний Рим». Сильный: «объясни, почему Древний Рим пал, для доклада в 7 классе: ровно 3 причины, по 2 предложения на каждую, простыми словами». Оба запроса — про Рим, но второй вернёт готовый кусок доклада, а первый — энциклопедическую простыню, которую придётся переписывать. Разница — 15 секунд на формулировку." },
+            { t: "Три части сильного промпта", b: "Каждый сильный промпт собирается из трёх частей: **кто** — роль нейросети («ты — учитель истории»); **что** — конкретная задача («объясни падение Рима»); **как** — формат и ограничения («3 причины, 2 предложения на каждую, для 7 класса»). Роль настраивает тон и глубину, задача даёт направление, формат делает ответ удобным. Пропустишь одну часть — ответ будет «средним» именно там." },
+            { t: "Проверь себя", b: "", mini: { q: "Почему «расскажи про Рим» — слабый промпт, хотя это же слово есть в сильном?", a: "Потому что нет **задачи** (что именно про Рим?) и **формата** (для чего, сколько, в каком виде). Нейросеть выдаёт усреднённый ответ, подходящий всем и никому." } },
+          ],
+          practice: {
+            task: "Преврати слабый промпт «сделай про Солнечную систему» в сильный — добавь все три части: роль, задачу, формат.",
+            need: 3, keywords: ["роль", "ты —", "ты -", "учитель", "космонавт", "задач", "объясн", "расскаж", "составь", "формат", "список", "таблиц", "предложен", "слов", "пункт", "класс", "простыми словами"],
+            hints: ["Начни с «Ты — …».", "Уточни, что именно сделать про Солнечную систему.", "Скажи, в каком виде и объёме нужен ответ."],
+            demo: "Сильный промпт: «Ты — учитель астрономии. Объясни устройство Солнечной системы для доклада в 6 классе: 5 пунктов, в каждом не длиннее одного предложения, простыми словами».\nДемо-ответ нейросети (демо-результат): «1. В центре — Солнце, звезда, которая держит все планеты своей тяжестью. 2. Планеты вращаются вокруг Солнца по своим дорожкам-орбитам…»",
+          },
+          quiz: [
+            { q: "Что такое промпт?", opts: ["Ответ нейросети", "Любой текст-запрос к нейросети — инструкция, а не вопрос", "Настройка приложения", "Тип ошибки"], a: 1, why: "Промпт — это то, что ты пишешь модели; чем точнее инструкция, тем точнее результат." },
+            { q: "Почему расплывчатый запрос даёт «средний» ответ?", opts: ["Модель экономит энергию", "Модель предсказывает продолжение, подходящее сразу всем возможным смыслам", "Ответ случайно совпадает", "Модель не знает русского"], a: 1, why: "Модель не читает мысли и не может выбрать между твоими незаявленными целями." },
+            { q: "Какие три части составляют сильный промпт?", opts: ["Приветствие, шутка, подпись", "Роль, задача, формат", "Тема, дата, подпись", "Вопрос, ответ, проверка"], a: 1, why: "Кто отвечает, что именно сделать, в каком виде." },
+            { q: "Какой промпт сильнее?", opts: ["«Напиши про воду»", "«Ты — учитель химии. Объясни, почему вода кипит при 100 градусах, для ученика 6 класса, тремя предложениями»", "«Вода?»", "«Расскажи всё про воду очень подробно и длинно»"], a: 1, why: "Есть роль, задача и формат; остальные оставляют всё на угадывание." },
+          ],
+        },
+        {
+          id: "2.2", title: "Роль и контекст: скажи, кем ей быть", time: "~6 мин",
+          cards: [
+            { t: "Роль — мгновенная настройка", b: "«Ты — учитель физики» — и тон, словарь и глубина ответа меняются: меньше терминов, больше объяснений, терпеливее темп. «Ты — редактор журнала» — ответ строгий, краткий, без воды. Роль работает, потому что модель «знает», как отвечают представители разных профессий, и подстраивает статистику своих ответов. Одна фраза меняет характер ответа сильнее, чем десять мелких уточнений." },
+            { t: "Контекст — факты, которые нельзя угадать", b: "Роль отвечает на вопрос «кем быть», контекст — «в какой ситуации я нахожусь». Что модели обязательно нужно сообщить: кто ты и какой у тебя уровень («учусь в 7 классе»), что уже сделано («у меня есть план из 3 пунктов»), какие есть ограничения («не больше 10 минут выступления»). Всё это модель угадать не может — она не видит твою школу, тетрадь и учителя." },
+            { t: "Плохой контекст хуже его отсутствия", b: "Контекст — это не «чем больше, тем лучше». Путаный, противоречивый или нерелевантный контекст уводит ответ в сторону: попросил «объясни кратко, но чтобы было очень подробно и с историей вопроса» — и модель не знает, что важнее. Правило: контекст должен быть **релевантным задаче**. Лишнее — вырезать." },
+            { t: "Универсальный шаблон", b: "Собери всё в шаблон из трёх строк: «Ты — [роль]. Я — [кто я, какой уровень]. Задача: [что сделать]. Важно: [ограничения и формат]». Пример: «Ты — репетитор по математике. Я — 8 класс, застрял на квадратных уравнениях. Задача: разбери дискриминант на моём примере x² − 5x + 6 = 0. Важно: пошагово, каждое действие объяснить словами». Скопируй шаблон и подставляй своё — работает для любой темы." },
+            { t: "Проверь себя", b: "", mini: { q: "Роль и контекст — в чём разница?", a: "Роль — кем модели **быть**, контекст — что она должна **знать о твоей ситуации**. Роль меняет стиль, контекст подставляет факты, которые модель не может угадать." } },
+          ],
+          practice: {
+            task: "Напиши промпт по шаблону «Ты — … Я — … Задача: … Важно: …» на любую учебную задачу, которая у тебя реально есть.",
+            need: 3, keywords: ["ты —", "ты -", "задача", "важно", "класс", "уровень", "ограничен", "объясн", "разбери", "составь", "проверь"],
+            hints: ["Заполнение шаблона — это и есть промпт, начни с «Ты —».", "Опиши себя и уровень в одной строке.", "В «Важно» укажи формат и запрет («без сложных терминов»)."],
+            demo: "Демо-образец: «Ты — репетитор по биологии. Я — 7 класс, завтра контрольная по клетке. Задача: составь план повторения на вечер. Важно: 5 пунктов, каждый с одной темой и временем, простыми словами, без сложных терминов».",
+          },
+          quiz: [
+            { q: "Что даёт промпту строка «Ты — учитель истории»?", opts: ["Ничего", "Настраивает тон, глубину и стиль ответа", "Ускоряет ответ", "Убирает ошибки модели"], a: 1, why: "Роль переключает «характер» ответа на характер учителя." },
+            { q: "Что такое контекст в промпте?", opts: ["Длина запроса", "Факты о твоей ситуации, которые модель не может угадать", "Название модели", "История чата автоматически"], a: 1, why: "Класс, уровень, ограничения, что уже сделано." },
+            { q: "Какой контекст сделает ответ хуже?", opts: ["Релевантный и короткий", "Путаный и противоречивый", "С указанием класса", "С указанием формата"], a: 1, why: "Противоречивый контекст смешивает модель; лишнее нужно вырезать." },
+            { q: "Что пропущено в промпте «Ты — репетитор. Объясни дискриминант»?", opts: ["Роль", "Контекст пользователя и формат/ограничения", "Слово «объясни»", "Язык"], a: 1, why: "Непонятно, кто ученик и в каком виде нужен разбор." },
+          ],
+        },
+        {
+          id: "2.3", title: "Формат ответа: скажи, как выглядит результат", time: "~6 мин",
+          cards: [
+            { t: "Формат — половина качества", b: "Один и тот же правильный ответ может быть удобным или бесполезным. Для конспекта нужен список, для сравнения — таблица, для приготовления — пошаговые действия. Модель умеет всё это, но не знает, что тебе нужно, пока не скажешь. Команда формата — самая простая и самая недооценённая часть промпта." },
+            { t: "Объём и уровень", b: "Объём задаётся числом: «в 3 предложениях», «таблица на 5 строк», «не длиннее 100 слов». Уровень — адресатом: «объясни как для 10-летнего», «на уровне школьной программы», «как олимпиадная задача». Без этих команд модель выберет объём и сложность сама — и почти всегда промахнётся с твоей реальной задачей." },
+            { t: "Стиль и тон", b: "Тон тоже командуется: «дружелюбно», «официально», «с юмором», «без канцелярита». Для школьных задач почти всегда лучше «простыми словами, без сложных терминов» — эта фраза убирает половину вредной умности из ответа. Если ответ должен быть в тетрадь — добавь «как для письменного ответа в школе, без обращений ко мне»." },
+            { t: "Комбинируй команды", b: "Сила появляется, когда команды формата работают вместе: «сделай таблицу из 5 строк, колонки: дата, событие, значение; в последней колонке — простыми словами, не длиннее 10 слов». Такой промпт возвращает готовую структуру для тетради — её не надо перекраивать. Сравни с «расскажи про даты» — разница в затраченном времени будет в разы." },
+            { t: "Проверь себя", b: "", mini: { q: "Какая команда формата нужна, чтобы ответ удобно вставить в доклад как список фактов?", a: "«Составь список из N пунктов, в каждом — не длиннее 1 предложения». Модель вернёт готовые пункты без лишнего текста вокруг." } },
+          ],
+          practice: {
+            task: "Допиши в свой промпт из прошлой темы команду формата — вид ответа, объём и уровень сложности.",
+            need: 3, keywords: ["список", "таблиц", "пошаг", "пункт", "предложен", "слов", "строк", "простыми словами", "для 7 класса", "без сложных терминов", "шаг"],
+            hints: ["Выбери вид: список, таблица или пошаговый план.", "Поставь число — сколько пунктов/предложений.", "Добавь «простыми словами» или указание класса."],
+            demo: "Демо-образец. Было: «Ты — учитель истории. Расскажи про Вторую мировую». Стало: «Ты — учитель истории. Составь хронологию Второй мировой: таблица из 5 строк, колонки — год, событие, значение одним словом, простыми словами».\nДемо-ответ (демо-результат): готовая таблица из 5 строк с колонками год/событие/значение.",
+          },
+          quiz: [
+            { q: "Какая команда задаёт объём ответа?", opts: ["«Объясни как для 10-летнего»", "«В 3 предложениях»", "«Дружелюбно»", "«Ты — учитель»"], a: 1, why: "Объём задаётся числом и единицей; остальные команды — уровень, тон, роль." },
+            { q: "Что вернёт промпт «сделай таблицу: колонки — предмет, дата, статус»?", opts: ["Сплошной текст", "Готовую таблицу с заданными колонками", "Список без структуры", "Вопросы уточнения"], a: 1, why: "Модель вернёт структуру ровно по описанию колонок." },
+            { q: "Какая фраза снижает сложность ответа?", opts: ["«На уровне олимпиады»", "«Максимально подробно»", "«Простыми словами, без сложных терминов»", "«Официальным языком»"], a: 2, why: "Прямая команда на упрощение словаря." },
+            { q: "Какой промпт даст структуру, готовую для вставки в тетрадь?", opts: ["«Расскажи про даты»", "«Список из 5 пунктов, в каждом не длиннее 1 предложения»", "«Напиши эссе»", "«Что-то про исторические события»"], a: 1, why: "Задан вид, число пунктов и длина каждого." },
+          ],
+        },
+        {
+          id: "2.4", title: "Итерации: первый ответ — черновик", time: "~6 мин",
+          cards: [
+            { t: "Диалог, а не одно письмо", b: "Ошибка новичка: отправить промпт, прочитать, разочароваться, бросить. Правильный процесс: первый ответ — это **черновик**, с которого работа начинается, а не заканчивается. Уточнение за уточнением ответ приближается к тому, что нужно. Профессионалы никогда не ждут идеала с первого раза — они редактируют." },
+            { t: "Правило одной правки", b: "Уточняй по одной вещи за раз: сначала «сделай короче», потом «добавь пример из школьной жизни», потом «убери термины». Если скомандовать всё сразу («короче, проще, с примерами, и с юмором»), модель меняет всё разом — и непонятно, какая правка что испортила. Одна правка = понятная причина изменения ответа." },
+            { t: "Полезные уточнения", b: "Топ команд-итераций: «сделай короче/длиннее», «объясни проще, я в этом не силён», «добавь пример из школьной жизни», «переделай в таблицу/список», «убери вступление, сразу к делу», «предложи 3 варианта на выбор». Каждая — маленькая и предсказуемая. Запомни «предложи 3 варианта» — это способ из одного черновика получить выбор." },
+            { t: "Когда остановиться", b: "Две-три итерации обычно дают рабочий результат. Дальше начинается ловушка перфекционизма: каждая правка стоит минут, а выигрыш всё меньше. Признак остановки: ответ решает твою задачу прямо сейчас, и правки больше косметические. Отправляйся делать — лучше доделать самому, чем крутить бесконечное «ещё чуть-чуть»." },
+            { t: "Проверь себя", b: "", mini: { q: "Почему лучше командовать одну правку за раз?", a: "Потому что при нескольких правках сразу нельзя понять, какая из них изменила ответ — пропадает управление. Одна правка — **предсказуемый** результат." } },
+          ],
+          practice: {
+            task: "Напиши диалог из трёх сообщений: промпт → «ответ модели» (заглушка: придумай, каким он мог быть) → твоё первое уточнение к этому ответу.",
+            need: 3, keywords: ["сделай", "переделай", "убери", "добавь", "объясн", "короче", "проще", "длиннее", "пример", "вариант"],
+            hints: ["Ответ модели можно представить самому — он наверняка «слишком общий».", "Выбери ОДНУ проблему ответа.", "Сформулируй правку одной фразой с командой «сделай/добавь/убери»."],
+            demo: "Демо-образец: 1) «Составь план доклада про космос». 2) Ответ модели (демо-результат): «Космос — это обширная тема, включающая историю освоения, планеты, звёзды и современное состояние исследований…» 3) Уточнение: «Сделай короче: ровно 4 пункта, в каждом не длиннее одного предложения».",
+          },
+          quiz: [
+            { q: "Как правильно относиться к первому ответу модели?", opts: ["Как к финальному результату", "Как к черновику, который улучшается уточнениями", "Как к ошибке модели", "Как к готовому ответу для тетради"], a: 1, why: "Итерации и есть основной рабочий процесс." },
+            { q: "Что значит «правило одной правки»?", opts: ["Менять одну вещь за уточнение", "Делать только одну итерацию", "Править только опечатки", "Просить всё сразу"], a: 0, why: "Так понятно, какая команда изменила ответ." },
+            { q: "Какое уточнение самое «разумное» после слишком общего ответа?", opts: ["«Всё переделай»", "«Предложи 3 варианта на выбор»", "«Забудь всё»", "«Напиши в 10 раз больше»"], a: 1, why: "Даёт выбор из конкретных направлений вместо нового «среднего» ответа." },
+            { q: "Когда стоит прекратить итерации?", opts: ["Никогда", "После первой", "Когда ответ решает задачу, а правки стали косметическими", "Через 20 итераций"], a: 2, why: "Дальше перфекционизм съедает время без выигрыша." },
+          ],
+        },
+        {
+          id: "2.5", title: "Галлюцинации: когда нейросеть врёт с уверенным лицом", time: "~7 мин",
+          cards: [
+            { t: "Что такое галлюцинация", b: "**Галлюцинация** — когда модель уверенно выдаёт выдумку как факт: несуществующий источник, неверную дату, цитату, которую никто не говорил. Написано гладко и убедительно — а факт ложный. Это не «глюк», а свойство предсказателя: модель продолжает текст правдоподобно, и если правдоподобно звучит выдумка — она её продолжит без стеснения." },
+            { t: "Где модель ошибается чаще", b: "Зоны риска: точные даты и числа; цитаты и их авторы; ссылки на источники (модель любит выдумывать правдоподобные URL); малоизвестные люди и события; сложная математика; всё, что произошло после обучения модели (у неё нет «свежих» данных). Чувствительные места надо знать заранее — и не спрашивать у модели «на память» то, что легко проверить." },
+            { t: "Правило проверки", b: "Железное правило: **факты — отдельно, стиль — модель**. Пусть модель готовит текст и идеи, а конкретные факты сверяются в учебнике, справочнике или на проверенном сайте. Полезные команды: «укажи, в чём ты не уверен», «объясни, откуда ты это знаешь», «если не знаешь — так и скажи». Последняя команда особенно работает: модель начинает честнее признавать пробелы." },
+            { t: "Когда нейросеть не нужна", b: "Есть задачи, где модель — плохой инструмент: точные расчёты, где важен каждый знак (считает без проверки — ошибётся); свежие новости (данных нет); медицинские и юридические решения (нужен специалист); всё, где нельзя ошибиться даже слегка. Помни пример с формулой прорыва: модель сильна там, где нужен текст, идеи и объяснения, — и слаба там, где нужна точность." },
+            { t: "Проверь себя + итог модуля", b: "", mini: { q: "Почему галлюцинация опаснее честного «не знаю»?", a: "Потому что написана уверенно и гладко — её легко не заметить. «Не знаю» честно предупреждает, а выдумка выглядит как факт. **Проверка фактов — твоя работа, не модели.** Это последняя тема Модуля 2: ты умеешь писать промпты с ролью, контекстом, форматом, улучшать их итерациями и не попадаться на выдумки." } },
+          ],
+          practice: {
+            task: "Напиши промпт на любую тему + добавь в него команду против галлюцинаций («укажи, в чём не уверен» / «если не знаешь — скажи»).",
+            need: 3, keywords: ["не уверен", "не знаешь", "честно", "провер", "источник", "ты —", "ты -", "факт"],
+            hints: ["Возьми промпт из темы 2.2 за основу.", "Добавь строку «Важно: если не знаешь — так и скажи».", "Добавь «после ответа перечисли, какие факты стоит сверить»."],
+            demo: "Демо-образец: «Ты — учитель истории. Составь конспект про Древний Египет для 5 класса, 5 пунктов. Важно: если не знаешь — так и скажи; после ответа перечисли, какие факты стоит сверить с учебником».\nДемо-ответ (демо-результат): конспект + строка «Не уверен в датах Среднего царства — сверь с учебником».",
+          },
+          quiz: [
+            { q: "Что такое галлюцинация нейросети?", opts: ["Медленный ответ", "Уверенно выданный выдуманный факт", "Отказ отвечать", "Ошибка соединения"], a: 1, why: "Модель продолжает текст правдоподобно, даже если факт выдуман." },
+            { q: "Где модель ошибается чаще всего?", opts: ["В написании письма другу", "В точных датах, цитатах, ссылках и свежих событиях", "В пересказе сказки", "В списке дел"], a: 1, why: "Зоны риска: точность, источники, свежесть данных." },
+            { q: "Какая команда делает модель честнее?", opts: ["«Отвечай быстрее»", "«Если не знаешь — так и скажи»", "«Пиши длиннее»", "«Отвечай громче»"], a: 1, why: "Модель начинает признавать пробелы вместо выдумки." },
+            { q: "За какой задачей лучше обратиться к нейросети?", opts: ["Посчитать зарплату семьи до копейки", "Узнать вчерашние новости", "Подготовить план конспекта и упростить объяснение темы", "Поставить диагноз"], a: 2, why: "Модель сильна в тексте и объяснениях; точные расчёты и решения — не её зона." },
+          ],
+        },
+      ],
+    },
+  ];
+  // ===== Модель данных (демо-режим; структура зеркалит schema.sql) =====
   function tgUser() {
     const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
     return {
@@ -751,6 +1182,9 @@
       first_name: u.name, username: u.username,
       xp: 0, level: 1, coins: 0, streak_days: 0,
       onboarded: false, age_group: null, goal: null, fav_format: null,
+      progress: {},   // {"1.1": {score: 4, at: "2026-12-09"}} — тема зачтена
+      diary: [],      // [{m:"m1", t:"1.1", xp:100, score:4, at:"2026-12-09"}] — новые в конце
+      activities: [], // ["2026-12-09", ...] — дни, когда закрывалась тема
     };
   }
   function persistDemo() {
@@ -759,24 +1193,104 @@
   function restoreDemo() {
     try {
       const raw = localStorage.getItem(LS_KEY);
-      if (!raw) return null;
-      const p = JSON.parse(raw);
-      return p && typeof p === "object" ? p : null;
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && typeof p === "object") {
+          const base = localProfile();
+          return Object.assign(base, p, {
+            progress: p.progress && typeof p.progress === "object" ? p.progress : {},
+            diary: Array.isArray(p.diary) ? p.diary : [],
+            activities: Array.isArray(p.activities) ? p.activities : [],
+          });
+        }
+      }
+      // миграция v2 → v3
+      const old = localStorage.getItem("nq_demo_profile_v2");
+      if (old) {
+        const p = JSON.parse(old);
+        if (p && typeof p === "object") return Object.assign(localProfile(), p);
+      }
+      return null;
     } catch (e) { return null; }
   }
-  async function api(path, body, initData) {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 6000);
-    try {
-      const res = await fetch(API_BASE + path, {
-        method: body ? "POST" : "GET",
-        headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": initData || "" },
-        body: body ? JSON.stringify(body) : undefined,
-        signal: ctrl.signal,
-      });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return await res.json();
-    } finally { clearTimeout(timer); }
+
+  // ===== MockEngine (контракт W1-05, детерминированные типы) =====
+  // keywords: ответ должен содержать ≥ need ключевых слов из эталона
+  function mockVerifyKeywords(answer, spec) {
+    const low = String(answer || "").toLowerCase();
+    const hits = spec.keywords.filter((k) => low.includes(k.toLowerCase()));
+    return { type: "keywords", pass: hits.length >= spec.need, hits: hits.length, need: spec.need };
+  }
+
+  // ===== Прогресс: разблокировки и следующая тема =====
+  function isDone(mi, ti) { return !!state.profile.progress[PROGRAM[mi].topics[ti].id]; }
+  function moduleDone(mi) { return PROGRAM[mi].topics.every((_, ti) => isDone(mi, ti)); }
+  function moduleCount(mi) { return PROGRAM[mi].topics.filter((_, ti) => isDone(mi, ti)).length; }
+  function isUnlocked(mi, ti) {
+    if (mi === 0) return ti === 0 ? true : isDone(0, ti - 1);
+    return moduleDone(0) && (ti === 0 ? true : isDone(1, ti - 1)); // М2 открывается после М1
+  }
+  function nextTopic() {
+    for (let mi = 0; mi < PROGRAM.length; mi++) {
+      for (let ti = 0; ti < PROGRAM[mi].topics.length; ti++) {
+        if (!isDone(mi, ti) && isUnlocked(mi, ti)) return { mi, ti };
+      }
+    }
+    return null;
+  }
+  function totalDone() { return state.profile.progress ? Object.keys(state.profile.progress).length : 0; }
+  function totalTopics() { return PROGRAM.reduce((s, m) => s + m.topics.length, 0); }
+
+  // ===== Тосты (паттерны ask-sonner: один активный, авто-скрытие, свайп вверх) =====
+  let toastTimer = null, toastDrag = null;
+  function killToast(instant) {
+    clearTimeout(toastTimer);
+    const el = document.getElementById("toastEl");
+    if (!el) return;
+    if (instant) { el.remove(); return; }
+    el.classList.remove("on");
+    el.classList.add("out");
+    setTimeout(() => el.remove(), 220);
+  }
+  function showToast(kind, title, desc) {
+    killToast(true);
+    const w = document.createElement("div");
+    w.className = "toast" + (kind === "err" ? " err" : kind === "info" ? " info" : "");
+    w.id = "toastEl";
+    w.setAttribute("role", "status");
+    const icon = kind === "err" ? "cross" : kind === "info" ? "info" : "check";
+    w.innerHTML = '<span class="t-ic">' + ic(icon, "ic") + '</span>'
+      + '<div class="t-body"><div class="t-title">' + esc(title) + '</div>'
+      + (desc ? '<div class="t-desc">' + esc(desc) + '</div>' : "") + '</div>';
+    $toastWrap.appendChild(w);
+    requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add("on")));
+    toastTimer = setTimeout(() => killToast(false), 2800);
+    w.addEventListener("click", () => killToast(false));
+    w.addEventListener("pointerdown", (e) => {
+      toastDrag = { id: e.pointerId, y0: e.clientY, y: e.clientY, t: performance.now(), pt: performance.now() };
+      w.style.transition = "none";
+      try { w.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    w.addEventListener("pointermove", (e) => {
+      if (!toastDrag || e.pointerId !== toastDrag.id) return;
+      toastDrag.py = toastDrag.y;
+      toastDrag.y = e.clientY;
+      toastDrag.t = performance.now();
+      const dy = Math.min(0, toastDrag.y - toastDrag.y0);
+      w.style.transform = "translateY(" + dy + "px)";
+      w.style.opacity = String(Math.max(0, 1 - Math.abs(dy) / 90));
+    });
+    w.addEventListener("pointerup", (e) => {
+      if (!toastDrag || e.pointerId !== toastDrag.id) return;
+      const d = toastDrag;
+      toastDrag = null;
+      w.style.transition = "transform 200ms var(--ease-spring), opacity 200ms ease";
+      const dy = d.y - d.y0;
+      const dt = Math.max(1, d.t - d.pt);
+      const v = (d.y - d.py) / dt;
+      if (dy < -36 || v < -0.3) killToast(false);
+      else { w.style.transform = ""; w.style.opacity = ""; }
+    });
   }
 
   // ===== Хром =====
@@ -784,15 +1298,16 @@
     $topbar.classList.toggle("hidden", name === "splash");
     $footer.classList.toggle("hidden", name === "splash");
   }
-  // BackButton: шит → закрыть шит; онбординг → назад; «Сегодня» → скрыт
+  // BackButton: шит → закрыть; раннер → выход на «Сегодня»; онбординг → назад
   function backAction() {
     if (state.sheet) { closeSheet(); return; }
+    if (state.screen === "runner") { exitRunner(); return; }
     if (state.screen === "onboarding") goBack();
   }
   function syncBack() {
     if (!tg || !tg.BackButton) return;
     try {
-      const need = state.sheet || (state.screen === "onboarding" && state.step > 0);
+      const need = state.sheet || state.screen === "runner" || (state.screen === "onboarding" && state.step > 0);
       if (need) tg.BackButton.show(); else tg.BackButton.hide();
     } catch (e) {}
   }
@@ -839,7 +1354,7 @@
     $content.innerHTML =
       '<div class="screen">'
       + '<div class="poster"><div class="sk sk-hero"></div></div>'
-      + '<div class="pad" style="padding-top:var(--s4)">'
+      + '<div class="pad" style="padding:var(--s4) var(--s5) 0">'
       + '<div class="sk sk-ln w64"></div><div class="sk sk-ln w80"></div><div class="sk sk-ln w52"></div>'
       + '</div></div>';
   }
@@ -875,7 +1390,7 @@
       + (state.demo ? '<span class="chip">ДЕМО</span>' : "");
     const segs = QUESTIONS.map((_, i) => '<span class="seg' + (i <= state.step ? " on" : "") + '"></span>').join("");
     const opts = q.options.map((o, i) => optionHtml(o, i, first)).join("");
-    const wcls = first ? "qwrap first" : dir > 0 ? "qwrap from-r" : "qwrap from-l";
+    const wcls = first ? "qwrap" : dir > 0 ? "qwrap from-r" : "qwrap from-l";
     $content.innerHTML =
       '<div class="' + wcls + '">'
       + '<div class="segments' + (first ? " stagger" : "") + '"' + (first ? ' style="--d:0ms"' : "") + ' aria-hidden="true">' + segs + '</div>'
@@ -891,25 +1406,32 @@
     announce("Вопрос " + (state.step + 1) + " из " + QUESTIONS.length);
   }
 
-  // ===== «Сегодня» (W1-03): постер + квест дня + статистика =====
-  function statCell(v, label, d) {
-    return '<div class="stat"><div class="num" data-count="' + v + '">' + (REDUCED ? v : 0) + '</div>'
-      + '<div class="lbl mono">' + label + '</div></div>';
-  }
-  function weekHtml(s) {
+  // ===== «Сегодня»: постер + квест дня + статистика + дневник =====
+  function weekHtml() {
     let out = "";
-    for (let i = 0; i < 7; i++) out += '<i class="' + (i < Math.min(s, 7) ? "on" : "") + '"></i>';
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const on = state.profile.activities.indexOf(todayISO(d)) >= 0;
+      out += '<i class="' + (on ? "on" : "") + '"></i>';
+    }
     return out;
   }
-  function countUp(el, to) {
-    if (REDUCED || !to) { el.textContent = String(to); return; }
-    const t0 = performance.now(), dur = 700;
-    function tick(t) {
-      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-      el.textContent = String(Math.round(to * e));
-      if (k < 1) requestAnimationFrame(tick);
+  function diaryHtml() {
+    const list = state.profile.diary.slice(-6).reverse();
+    if (!list.length) {
+      return '<div class="diary"><p class="d-empty">Закроешь первую тему — здесь появится запись о ней.</p></div>';
     }
-    requestAnimationFrame(tick);
+    return '<div class="diary">' + list.map((d) => {
+      const mod = PROGRAM.find((m) => m.id === d.m);
+      const topic = mod && mod.topics.find((t) => t.id === d.t);
+      const name = topic ? topic.title : d.t;
+      return '<div class="d-row">'
+        + '<span class="d-date mono">' + fmtDate(d.at) + '</span>'
+        + '<span class="d-name">' + esc(name) + '</span>'
+        + '<span class="d-xp">+' + d.xp + ' XP</span>'
+        + '</div>';
+    }).join("") + '</div>';
   }
   function renderHome() {
     state.screen = "home";
@@ -918,61 +1440,95 @@
     const p = state.profile, u = tgUser();
     const name = p.first_name || u.name || "Гость";
     const lvl = p.level || 1, xp = p.xp || 0, coins = p.coins || 0, streak = p.streak_days || 0;
-    const total = LESSONS.length, done = 0, pct = Math.round(done / total * 100);
-    const d = new Date();
-    const dateStr = "Сегодня · " + d.getDate() + "\u00A0" + d.toLocaleDateString("ru-RU", { month: "long" });
     $topR.innerHTML =
       '<div class="chips">'
       + '<span class="chip">LVL <b>' + lvl + '</b></span>'
       + '<span class="chip">' + ic("bolt", "ic lime") + '<b>' + xp + '</b></span>'
       + '</div>'
       + (state.demo ? '<span class="chip">ДЕМО</span>' : "");
+    const d = new Date();
+    const dateStr = "Сегодня · " + d.getDate() + "\u00A0" + d.toLocaleDateString("ru-RU", { month: "long" });
     const sWord = ruPlural(streak, "день", "дня", "дней");
+    const nx = nextTopic();
+    const done = totalDone(), total = totalTopics();
+    const pct = total ? Math.round(done / total * 100) : 0;
+    let questBlock;
+    if (nx) {
+      const mod = PROGRAM[nx.mi], t = mod.topics[nx.ti];
+      questBlock =
+        '<div class="chiprow"><span class="mono lime">' + mod.tag + '</span><span class="mono">Тема ' + t.id + '</span></div>'
+        + '<h2 class="qst">' + esc(t.title) + '</h2>'
+        + '<p class="qmeta mono">' + t.cards.length + ' карточек · практика · тест · ' + t.time + '</p>'
+        + '<button type="button" class="btn-cta" id="openQuest"><span>Продолжить</span>' + ic("arrow", "ic") + '</button>';
+    } else {
+      questBlock =
+        '<div class="chiprow"><span class="mono lime">Программа v1.0</span></div>'
+        + '<h2 class="qst">Все 10 тем пройдены</h2>'
+        + '<p class="qmeta mono">Загляни в дневник — и в следующие модули</p>'
+        + '<button type="button" class="btn-cta" id="openMap"><span>Программа</span>' + ic("arrow", "ic") + '</button>';
+    }
     $content.innerHTML =
       '<div class="screen">'
-      // Плакат — ведущий блок (choreograph: lead)
-      + '<section class="poster stagger" style="--d:' + HOME_D[0] + 'ms" aria-label="Профиль и стрик">'
+      + '<section class="poster fin" style="--d:' + HOME_D[0] + 'ms" aria-label="Профиль и стрик">'
       + '<div class="p-date mono">' + dateStr + '</div>'
       + '<h1 class="p-greet"><bdi>' + esc(name) + '.</bdi></h1>'
-      + '<div class="p-streak"><b data-count="' + streak + '">' + (REDUCED ? streak : 0) + '</b>'
-      + '<span>' + sWord + ' подряд</span></div>'
+      + '<div class="p-streak"><b>' + streak + '</b><span>' + sWord + ' подряд</span></div>'
       + (streak === 0 ? '<div class="p-hint mono">Первый квест зажжёт\u00A0огонь</div>' : '')
-      + '<div class="week" aria-hidden="true">' + weekHtml(streak) + '</div>'
+      + '<div class="week" aria-hidden="true">' + weekHtml() + '</div>'
       + '</section>'
-      // Квест дня
-      + '<div class="sect stagger" style="--d:' + HOME_D[1] + 'ms"><span class="mono">Квест дня</span></div>'
-      + '<section class="qcard stagger" style="--d:' + HOME_D[1] + 'ms" aria-label="Квест дня">'
-      + '<div class="chiprow"><span class="mono lime">Модуль 1</span><span class="mono">База</span></div>'
-      + '<h2 class="qst">История возникновения нейросетей</h2>'
-      + '<p class="qmeta mono">5 уроков · ~15\u00A0мин · ' + done + ' из ' + total + ' · ' + pct + '%</p>'
-      + '<button type="button" class="btn-cta" id="openQuest"><span>Продолжить</span>' + ic("arrow", "ic") + '</button>'
-      + '</section>'
-      // Статистика
-      + '<div class="sect stagger" style="--d:' + HOME_D[2] + 'ms"><span class="mono">Статистика</span></div>'
-      + '<div class="stats stagger" style="--d:' + HOME_D[2] + 'ms">'
-      + statCell(lvl, "Уровень") + statCell(xp, "XP") + statCell(coins, "Монеты")
+      + '<div class="sect fin" style="--d:' + HOME_D[1] + 'ms"><span class="mono">Квест дня</span>'
+      + '<span class="mono sect-count">' + done + '/' + total + ' тем · ' + pct + '%</span></div>'
+      + '<section class="qcard fin" style="--d:' + HOME_D[1] + 'ms" aria-label="Квест дня">'
+      + questBlock
+        + '<div class="qbar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div>'
+        + '<div class="fskip"><button type="button" class="skip" id="openMap">Вся программа · ' + done + '/' + total + '</button></div>'
+        + '</section>'
+      + '<div class="sect fin" style="--d:' + HOME_D[2] + 'ms"><span class="mono">Статистика</span></div>'
+      + '<div class="stats fin" style="--d:' + HOME_D[2] + 'ms">'
+      + '<div class="stat"><div class="num">' + lvl + '</div><div class="lbl mono">Уровень</div></div>'
+      + '<div class="stat"><div class="num">' + xp + '</div><div class="lbl mono">XP</div></div>'
+      + '<div class="stat"><div class="num">' + coins + '</div><div class="lbl mono">Монеты</div></div>'
       + '</div>'
-      + '<div class="goal-line mono stagger" style="--d:' + HOME_D[3] + 'ms">Цель: ' + esc(p.goal || "не выбрана") + '</div>'
+      + '<div class="sect fin" style="--d:' + HOME_D[3] + 'ms"><span class="mono">Дневник</span>'
+      + '<span class="mono sect-count">' + ruPlural(done, "тема", "темы", "тем") + '</span></div>'
+      + '<div class="fin" style="--d:' + HOME_D[3] + 'ms">' + diaryHtml() + '</div>'
+      + '<div class="goal-line mono fin" style="--d:' + HOME_D[4] + 'ms">Цель: ' + esc(p.goal || "не выбрана") + '</div>'
       + '<div class="spacer"></div>'
       + '<p class="vline">' + (state.demo ? "демо-данные хранятся на устройстве" : "синхронизировано с базой") + ' · ' + APP_VERSION + '</p>'
       + '</div>';
     $footer.innerHTML = "";
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      $content.querySelectorAll("[data-count]").forEach((el) => countUp(el, +el.dataset.count));
-    }));
+    $footer.classList.add("hidden"); // на «Сегодня» действий в футере нет (better-layout: не пустая полоса)
     updateEdges();
     announce("Экран «Сегодня» готов");
   }
 
-  // ===== Шит «Программа модуля» =====
-  function buildLessons() {
+  // ===== Шит «Программа обучения» =====
+  function mapRow(mod, mi, t, ti) {
+    const done = isDone(mi, ti);
+    const unlocked = isUnlocked(mi, ti);
+    const cls = "map-row " + (done ? "done" : unlocked ? "open" : "locked");
+    const stIcon = done ? ic("check", "ic") : unlocked ? ic("play", "ic") : ic("lock", "ic");
+    const btn = '<button type="button" class="' + cls + '" data-mi="' + mi + '" data-ti="' + ti + '"' + (unlocked ? "" : " disabled") + '>'
+      + '<span class="l-num mono" aria-hidden="true">' + t.id + '</span>'
+      + '<span class="mr-name">' + esc(t.title) + '</span>'
+      + '<span class="mr-time mono">' + (done ? "зачёт" : t.time) + '</span>'
+      + '<span class="mr-state" aria-hidden="true">' + stIcon + '</span>'
+      + '</button>';
+    return btn;
+  }
+  function buildMap() {
     let out = "";
-    LESSONS.forEach((t, i) => {
-      out += '<li class="lesson"><span class="l-num mono" aria-hidden="true">' + pad(i + 1) + '</span>'
-        + '<span class="l-name">' + esc(t) + '</span>'
-        + '<span class="l-lock mono">скоро' + ic("lock") + '</span></li>';
+    PROGRAM.forEach((mod, mi) => {
+      out += '<div class="m-label"><span class="mono">' + mod.tag + '</span>'
+        + '<span class="mono dim">' + moduleCount(mi) + '/' + mod.topics.length + '</span></div>';
+      out += mod.topics.map((t, ti) => mapRow(mod, mi, t, ti)).join("");
     });
-    $lessons.innerHTML = out;
+    $mapBody.innerHTML = out;
+    $sheetNote.textContent = moduleDone(0) && moduleDone(1)
+      ? "Вся программа v1.0 пройдена"
+      : moduleDone(0)
+        ? "Осталось " + ruPlural(totalTopics() - totalDone(), "тема", "темы", "тем") + "\u00A0до финиша"
+        : "Модуль 2 откроется после зачёта всех тем Модуля\u00A01";
   }
   function openSheet() {
     if (state.sheet) return;
@@ -980,11 +1536,12 @@
     lastFocus = document.activeElement;
     $sheet.style.transition = "";
     $sheet.style.transform = "";
+    buildMap();
     $layer.hidden = false;
     requestAnimationFrame(() => requestAnimationFrame(() => $layer.classList.add("open")));
     haptic("light");
     syncBack();
-    announce("Программа модуля открыта");
+    announce("Программа обучения открыта");
     document.getElementById("sheetClose").focus();
   }
   function closeSheet() {
@@ -995,9 +1552,8 @@
     setTimeout(() => { $layer.hidden = true; }, t);
     syncBack();
     if (lastFocus && lastFocus.focus) lastFocus.focus();
-    announce("Программа модуля закрыта");
+    announce("Программа обучения закрыта");
   }
-  // Drag-to-dismiss (gestures/STANDARDS: 1:1 + velocity > 0.2 px/мс + резина после 140px)
   let sdrag = null;
   $grab.addEventListener("pointerdown", (e) => {
     if (REDUCED || state.lock) return;
@@ -1023,7 +1579,7 @@
     const dy = d.y - d.y0;
     if (cancelled) { $sheet.style.transform = "translateY(0)"; return; }
     const dt = Math.max(1, d.t - d.pt);
-    const v = (d.y - d.py) / dt; // мгновенная скорость, px/мс (STANDARDS: жесты решает velocity)
+    const v = (d.y - d.py) / dt;
     if (dy > 110 || v > 0.2) {
       $sheet.style.transform = "translateY(100%)";
       setTimeout(closeSheet, 240);
@@ -1035,17 +1591,227 @@
   $grab.addEventListener("pointercancel", (e) => endSheetDrag(e, true));
   document.getElementById("scrim").addEventListener("click", closeSheet);
   document.getElementById("sheetClose").addEventListener("click", closeSheet);
-  // Простой фокус-ловушка в шите (Tab не выходит наружу)
   $layer.addEventListener("keydown", (e) => {
     if (e.key !== "Tab") return;
-    const f = $sheet.querySelectorAll("button, [href], [tabindex]:not([tabindex='-1'])");
+    const f = $sheet.querySelectorAll("button:not([disabled]), [href], [tabindex]:not([tabindex='-1'])");
     if (!f.length) return;
     const first = f[0], last = f[f.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
 
-  // ===== Действия =====
+  // ===== Квест-раннер =====
+  function stageLabel(run) {
+    const mod = PROGRAM[run.mi], t = mod.topics[run.ti];
+    if (run.stage === "cards") return "Тема " + t.id + " · карточка " + (run.card + 1) + "/" + t.cards.length;
+    if (run.stage === "practice") return "Тема " + t.id + " · практика";
+    if (run.stage === "quiz") return "Тема " + t.id + " · тест " + (run.quiz.i + 1) + "/4";
+    if (run.stage === "results") return "Тема " + t.id + " · разбор теста";
+    return "Тема " + t.id + " · награда";
+  }
+  function startTopic(mi, ti) {
+    if (!isUnlocked(mi, ti) || isDone(mi, ti)) { showToast("info", "Тема закрыта", "Сначала пройди предыдущие темы"); return; }
+    state.run = {
+      mi, ti, stage: "cards", card: 0,
+      practice: { text: "", attempts: 0, hints: 0 },
+      quiz: { i: 0, answers: [-1, -1, -1, -1], picked: -1 },
+      score: 0, passed: false,
+    };
+    state.screen = "runner";
+    setChrome("runner");
+    syncBack();
+    renderRunner();
+    announce("Тема начата: " + PROGRAM[mi].topics[ti].title);
+  }
+  function exitRunner() {
+    state.run = null;
+    renderHome();
+  }
+  function runnerSegs(run) {
+    const t = PROGRAM[run.mi].topics[run.ti];
+    if (run.stage === "cards") {
+      return '<div class="segments" aria-hidden="true">' + t.cards.map((_, i) =>
+        '<span class="seg' + (i <= run.card ? " on" : "") + '"></span>').join("") + '</div>';
+    }
+    const stages = ["Карточки", "Практика", "Тест", "Разбор", "Награда"];
+    const idx = run.stage === "practice" ? 1 : run.stage === "quiz" ? 2 : run.stage === "results" ? 3 : 4;
+    return '<div class="segments" aria-hidden="true">' + stages.map((s, i) =>
+      '<span class="seg' + (i < idx ? " on" : "") + '"></span>').join("") + '</div>';
+  }
+  function renderRunner() {
+    const run = state.run;
+    const mod = PROGRAM[run.mi], t = mod.topics[run.ti];
+    $topR.innerHTML = '<span class="counter mono">' + stageLabel(run) + '</span>'
+      + (state.demo ? '<span class="chip">ДЕМО</span>' : "");
+    let body = "", foot = "";
+    if (run.stage === "cards") {
+      const c = t.cards[run.card];
+      const mini = c.mini
+        ? '<div class="mini"><div class="q">' + md(c.mini.q) + '</div><div class="a">' + md(c.mini.a) + '</div></div>'
+        : "";
+      body =
+        runnerSegs(run)
+        + '<div class="mono lime" style="margin-top:var(--s2)">' + esc(c.t) + '</div>'
+        + (c.b ? '<div class="c-body"><p>' + md(c.b) + '</p></div>' : "")
+        + mini;
+      foot = '<button type="button" class="btn-primary" id="rNext"><span>'
+        + (run.card < t.cards.length - 1 ? "Дальше" : "К практике") + '</span>' + ic("arrow", "ic") + '</button>';
+    } else if (run.stage === "practice") {
+      const pr = t.practice;
+      const hints = [];
+      for (let i = 0; i < run.practice.hints; i++) hints.push('<div class="t-hint"><b>Подсказка ' + (i + 1) + ':</b> ' + esc(pr.hints[i]) + '</div>');
+      const demo = pr.demo
+        ? '<details class="demo"><summary><span class="mono">Демо-образец</span></summary><div class="demo-body t-hint">' + mdBr(pr.demo) + '</div></details>'
+        : "";
+      const fail = run.practice.msg
+        ? '<div class="t-err">' + esc(run.practice.msg) + '</div>' : "";
+      body =
+        runnerSegs(run)
+        + '<div class="mono lime" style="margin-top:var(--s2)">Практика · свободный ответ</div>'
+        + '<p class="ptask">' + md(pr.task) + '</p>'
+        + '<textarea class="t-in" id="ptext" aria-label="Твой ответ" placeholder="Пиши своими словами — проверка по ключевым идеям">' + esc(run.practice.text) + '</textarea>'
+        + '<div class="t-meta"><span class="mono">Попытка ' + Math.min(run.practice.attempts + 1, 3) + ' из 3</span>'
+        + '<span class="mono">нужно ' + pr.need + ' ключевых слов</span></div>'
+        + fail + hints.join("") + demo;
+      foot = '<button type="button" class="btn-primary" id="rCheck"' + (run.practice.text.trim() ? "" : " disabled") + '>'
+        + '<span>Проверить ответ</span>' + ic("check", "ic") + '</button>';
+    } else if (run.stage === "quiz") {
+      const q = t.quiz[run.quiz.i];
+      const letters = ["А", "Б", "В", "Г"];
+      const opts = q.opts.map((o, i) => {
+        const sel = run.quiz.picked === i;
+        return '<button type="button" class="option" data-qidx="' + i + '" aria-pressed="' + (sel ? "true" : "false") + '">'
+          + '<span class="o-mark mono" aria-hidden="true">' + letters[i] + '</span>'
+          + '<span class="o-text">' + esc(o) + '</span>'
+          + '<span class="o-check" aria-hidden="true">' + ic("check", "ic") + '</span></button>';
+      }).join("");
+      body =
+        runnerSegs(run)
+        + '<div class="mono lime" style="margin-top:var(--s2)">Вопрос ' + (run.quiz.i + 1) + ' из 4 · выбор варианта</div>'
+        + '<h2 class="qz-q">' + esc(q.q) + '</h2>'
+        + '<div class="options" role="group" aria-label="' + esc(q.q) + '">' + opts + '</div>';
+      foot = '<button type="button" class="btn-primary" id="rQuizNext"' + (run.quiz.picked >= 0 ? "" : " disabled") + '>'
+        + '<span>' + (run.quiz.i < 3 ? "Дальше" : "Сдать тест") + '</span>' + ic("arrow", "ic") + '</button>';
+    } else if (run.stage === "results") {
+      const letters = ["А", "Б", "В", "Г"];
+      const rows = t.quiz.map((q, i) => {
+        const mine = run.quiz.answers[i];
+        const ok = mine === q.a;
+        return '<li><div class="rq">' + esc(q.q) + '</div>'
+          + '<div class="ra ' + (ok ? "qz-ok" : "qz-no") + '">' + (ok ? ic("check", "ic lime") : ic("cross", "ic red"))
+          + ' Твой ответ: ' + (mine >= 0 ? letters[mine] + ' — ' + esc(q.opts[mine]) : "—")
+          + (ok ? "" : ' · верно: ' + letters[q.a] + ' — ' + esc(q.opts[q.a])) + '</div>'
+          + '<div class="why">' + esc(q.why) + '</div></li>';
+      }).join("");
+      body =
+        runnerSegs(run)
+        + '<div class="mono lime" style="margin-top:var(--s2)">Разбор теста</div>'
+        + '<div class="score-badge"><span class="mono">' + run.score + ' из 4 · '
+        + (run.passed ? "зачёт" : "нужно 3") + '</span></div>'
+        + '<ol class="qz-res">' + rows + '</ol>';
+      foot = run.passed
+        ? '<button type="button" class="btn-primary" id="rClaim"><span>Забрать награду</span>' + ic("bolt", "ic") + '</button>'
+        : '<button type="button" class="btn-primary" id="rRetake"><span>Пересдать тест</span>' + ic("back", "ic") + '</button>';
+    } else { // done
+      const firstToday = run.firstToday;
+      const nx0 = nextTopic();
+      body =
+        '<div class="verdict">'
+        + '<div class="v-ring">' + ic("check", "ic") + '</div>'
+        + '<h2 class="v-title">Тема ' + t.id + ' закрыта</h2>'
+        + '<p class="v-sub">' + esc(t.title) + ' · тест ' + run.score + '/4</p>'
+        + '<div class="v-rows">'
+        + '<div class="v-row"><span class="mono">Опыт</span><b>+' + REWARD_XP + ' XP</b></div>'
+        + '<div class="v-row"><span class="mono">Монеты</span><b>+' + REWARD_COINS + '</b></div>'
+        + '<div class="v-row"><span class="mono">Стрик</span><b>' + (firstToday ? "+1 день" : "уже горит") + '</b></div>'
+        + '</div>'
+        + '<div class="v-actions">'
+        + '<button type="button" class="btn-ghost" id="rHome"><span>К «Сегодня»</span></button>'
+        + (nx0 && nx0.mi === run.mi ? '<button type="button" class="btn-primary" id="rNextTopic"><span>Следующая тема</span>' + ic("arrow", "ic") + '</button>' : "")
+        + '</div>'
+        + '<p class="vline">Записано в дневник · ' + APP_VERSION + '</p>'
+        + '</div>';
+      foot = "";
+    }
+    $content.innerHTML = '<div class="run" id="runView">' + body + '</div>';
+    $footer.innerHTML = foot ? '<div class="frow">' + foot + '</div>' : "";
+    const ta = document.getElementById("ptext");
+    if (ta) {
+      ta.addEventListener("input", () => {
+        state.run.practice.text = ta.value;
+        const b = document.getElementById("rCheck");
+        if (b) b.disabled = !ta.value.trim();
+      });
+      ta.focus();
+    }
+    $footer.classList.toggle("hidden", state.run.stage === "done");
+    updateEdges();
+    announce(stageLabel(run));
+  }
+
+  function checkPractice() {
+    const run = state.run;
+    const pr = PROGRAM[run.mi].topics[run.ti].practice;
+    const r = mockVerifyKeywords(run.practice.text, pr);
+    run.practice.attempts += 1;
+    if (r.pass) {
+      run.practice.msg = "";
+      run.stage = "quiz";
+      run.quiz = { i: 0, answers: [-1, -1, -1, -1], picked: -1 };
+      haptic("medium");
+      showToast("success", "Практика засчитана", "Ключевых слов: " + r.hits + " из " + pr.need);
+    } else {
+      run.practice.msg = "Пока не сходится: " + r.hits + " из " + pr.need + " ключевых слов. Попробуй ещё.";
+      if (run.practice.hints < Math.min(run.practice.attempts, pr.hints.length)) {
+        run.practice.hints = Math.min(run.practice.attempts, pr.hints.length);
+      }
+      if (run.practice.attempts >= 3) {
+        run.practice.msg += " Подсказки открыты — не спеши, ответ в них.";
+      }
+      haptic("rigid");
+      showToast("err", "Не засчитано", r.hits + " из " + pr.need + " ключевых слов");
+    }
+    renderRunner();
+  }
+  function submitQuiz() {
+    const run = state.run;
+    const t = PROGRAM[run.mi].topics[run.ti];
+    run.score = t.quiz.reduce((s, q, i) => s + (run.quiz.answers[i] === q.a ? 1 : 0), 0);
+    run.passed = run.score >= QUIZ_PASS;
+    run.stage = "results";
+    haptic(run.passed ? "medium" : "rigid");
+    renderRunner();
+  }
+  function claimReward() {
+    const run = state.run;
+    const p = state.profile;
+    const today = todayISO();
+    const firstToday = p.activities.indexOf(today) < 0;
+    const prevLevel = Math.floor((p.xp || 0) / LEVEL_STEP) + 1;
+    p.xp = (p.xp || 0) + REWARD_XP;
+    p.coins = (p.coins || 0) + REWARD_COINS;
+    if (firstToday) {
+      const y = new Date();
+      y.setDate(y.getDate() - 1);
+      p.streak_days = p.activities.indexOf(todayISO(y)) >= 0 ? (p.streak_days || 0) + 1 : 1;
+      p.activities.push(today);
+    }
+    p.level = Math.floor((p.xp || 0) / LEVEL_STEP) + 1;
+    p.progress[PROGRAM[run.mi].topics[run.ti].id] = { score: run.score, at: today };
+    p.diary.push({ m: PROGRAM[run.mi].id, t: PROGRAM[run.mi].topics[run.ti].id, xp: REWARD_XP, score: run.score, at: today });
+    run.firstToday = firstToday;
+    run.stage = "done";
+    persistDemo();
+    notify("success");
+    showToast("success", "+" + REWARD_XP + " XP · +" + REWARD_COINS + " монет", "Тема " + PROGRAM[run.mi].topics[run.ti].id + " закрыта");
+    if (p.level > prevLevel) {
+      setTimeout(() => showToast("info", "Уровень " + p.level + "!", "Новая ступень открыта"), 700);
+      announce("Новый уровень " + p.level);
+    }
+    renderRunner();
+  }
+
+  // ===== Онбординг: действия =====
   function pick(idx) {
     if (state.screen !== "onboarding") return;
     state.picked = idx;
@@ -1094,10 +1860,10 @@
     if (API_BASE && initData) {
       try {
         const d = await api("/api/v1/onboarding", withAnswers, initData);
-        state.profile = d.profile;
+        state.profile = Object.assign(localProfile(), d.profile);
         state.demo = !!d.demo;
         state.lock = false;
-        notifySuccess();
+        notify("success");
         renderHome();
         return;
       } catch (e) { /* сервер недоступен — сохраняем локально */ }
@@ -1106,8 +1872,22 @@
     state.demo = true;
     persistDemo();
     state.lock = false;
-    notifySuccess();
+    notify("success");
     renderHome();
+  }
+  async function api(path, body, initData) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 6000);
+    try {
+      const res = await fetch(API_BASE + path, {
+        method: body ? "POST" : "GET",
+        headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": initData || "" },
+        body: body ? JSON.stringify(body) : undefined,
+        signal: ctrl.signal,
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return await res.json();
+    } finally { clearTimeout(timer); }
   }
   function render() {
     if (!state.profile) { renderSplash(); return; }
@@ -1115,7 +1895,7 @@
     else { state.step = 0; state.picked = -1; renderOnboarding(0); }
   }
 
-  // ===== Свайп между вопросами (1:1 + velocity + rubber-band) =====
+  // ===== Свайп между вопросами онбординга (1:1 + velocity + rubber-band) =====
   let drag = null;
   function rubber(x) {
     const dim = $content.clientWidth || 320, c = 0.55;
@@ -1151,10 +1931,11 @@
   }
   $content.addEventListener("pointerdown", (e) => {
     if (state.screen !== "onboarding" || state.lock || REDUCED) return;
+    if (e.target.closest("button, textarea, a")) return;
     drag = {
       id: e.pointerId, x0: e.clientX, y0: e.clientY,
       x: e.clientX, px: e.clientX, t: performance.now(), pt: performance.now(),
-      locked: false, moved: false,
+      locked: false,
     };
   });
   $content.addEventListener("pointermove", (e) => {
@@ -1173,7 +1954,6 @@
         return;
       } else return;
     }
-    drag.moved = true;
     let x = dx;
     if ((state.step === 0 && x > 0) || (state.step === QUESTIONS.length - 1 && x < 0)) x = rubber(x);
     const w = $content.querySelector(".qwrap");
@@ -1186,16 +1966,84 @@
   $content.addEventListener("click", (e) => {
     if (suppressClick) { suppressClick = false; e.preventDefault(); e.stopPropagation(); return; }
     const opt = e.target.closest("[data-idx]");
-    if (opt) pick(+opt.dataset.idx);
-    if (e.target.closest("#openQuest")) openSheet();
+    if (opt && state.screen === "onboarding") { pick(+opt.dataset.idx); return; }
+    if (e.target.closest("#openQuest")) {
+      const nx = nextTopic();
+      if (nx) startTopic(nx.mi, nx.ti);
+      return;
+    }
+    if (e.target.closest("#openMap")) { openSheet(); return; }
+    if (e.target.closest("#rHome")) { exitRunner(); return; }
+    if (e.target.closest("#rNextTopic")) {
+      const nx = nextTopic();
+      if (nx) startTopic(nx.mi, nx.ti);
+      else exitRunner();
+      return;
+    }
+    const qopt = e.target.closest("[data-qidx]");
+    if (qopt && state.run && state.run.stage === "quiz") {
+      state.run.quiz.picked = +qopt.dataset.qidx;
+      haptic("light");
+      $content.querySelectorAll("[data-qidx]").forEach((b) => {
+        const on = +b.dataset.qidx === state.run.quiz.picked;
+        b.setAttribute("aria-pressed", String(on));
+      });
+      const b = document.getElementById("rQuizNext");
+      if (b) b.disabled = false;
+      return;
+    }
+    const row = e.target.closest(".map-row[data-mi]");
+    if (row && !row.disabled) { closeSheet(); startTopic(+row.dataset.mi, +row.dataset.ti); }
   }, true);
   $footer.addEventListener("click", (e) => {
-    if (e.target.closest("#next")) { goNext(); return; }
-    if (e.target.closest("#skip")) { skip(); return; }
-    if (e.target.closest("#back")) goBack();
+    if (state.screen === "onboarding") {
+      if (e.target.closest("#next")) { goNext(); return; }
+      if (e.target.closest("#skip")) { skip(); return; }
+      if (e.target.closest("#back")) goBack();
+      return;
+    }
+    if (state.screen === "runner" && state.run) {
+      const run = state.run;
+      if (e.target.closest("#rNext")) {
+        const t = PROGRAM[run.mi].topics[run.ti];
+        if (run.card < t.cards.length - 1) { run.card += 1; haptic("light"); renderRunner(); }
+        else { run.stage = "practice"; haptic("medium"); renderRunner(); }
+        return;
+      }
+      if (e.target.closest("#rCheck")) { checkPractice(); return; }
+      if (e.target.closest("#rQuizNext")) {
+        const t = PROGRAM[run.mi].topics[run.ti];
+        run.quiz.answers[run.quiz.i] = run.quiz.picked;
+        if (run.quiz.i < 3) {
+          run.quiz.i += 1;
+          run.quiz.picked = run.quiz.answers[run.quiz.i];
+          haptic("light");
+          renderRunner();
+        } else {
+          submitQuiz();
+        }
+        return;
+      }
+      if (e.target.closest("#rRetake")) {
+        run.quiz = { i: 0, answers: [-1, -1, -1, -1], picked: -1 };
+        run.stage = "quiz";
+        haptic("light");
+        renderRunner();
+        return;
+      }
+      if (e.target.closest("#rClaim")) { claimReward(); return; }
+      if (e.target.closest("#rHome")) { exitRunner(); return; }
+      if (e.target.closest("#rNextTopic")) {
+        const nx = nextTopic();
+        if (nx) startTopic(nx.mi, nx.ti);
+        else exitRunner();
+        return;
+      }
+    }
   });
   window.addEventListener("keydown", (e) => {
     if (state.sheet) { if (e.key === "Escape") closeSheet(); return; }
+    if (state.screen === "runner" && e.key === "Escape" && !/^(TEXTAREA)$/.test(document.activeElement.tagName)) { exitRunner(); return; }
     if (state.screen !== "onboarding") return;
     if (e.key === "ArrowRight") goNext();
     else if (e.key === "ArrowLeft") goBack();
@@ -1210,7 +2058,11 @@
     if (API_BASE && initData) {
       try {
         const d = await api("/api/v1/auth/init", { init_data: initData }, initData);
-        state.profile = d.profile;
+        state.profile = Object.assign(localProfile(), d.profile, {
+          progress: d.profile && d.profile.progress ? d.profile.progress : {},
+          diary: d.profile && d.profile.diary ? d.profile.diary : [],
+          activities: d.profile && d.profile.activities ? d.profile.activities : [],
+        });
         state.demo = !!d.demo;
         return;
       } catch (e) { /* сервер недоступен — демо-режим */ }
@@ -1228,7 +2080,6 @@
   async function init() {
     try {
       tgSetup();
-      buildLessons();
       renderSplash();
       const t0 = performance.now();
       runSplashStages();
