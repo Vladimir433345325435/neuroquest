@@ -1,14 +1,22 @@
-# НейроКвест — бэкенд + бот + Mini App (W1-01–W1-02)
+# НейроКампус — бэкенд + бот + Mini App
 
-Бэкенд Telegram Mini App «НейроКвест»: API на FastAPI, бот на aiogram 3,
+Бэкенд Telegram Mini App «НейроКампус» (бывш. НейроКвест): API на FastAPI, бот на aiogram 3,
 база — Supabase (Postgres), фронтенд Mini App — статичный HTML на GitHub Pages.
 Стек зафиксирован решением Д8 в `ROADMAP.md`.
+
+## Mini App (index.html)
+
+Полноценный курс-приложение: 4 модуля × 11 тем по нейросетям (карточки-слайдер,
+квизы), тренажёр промптов с оценкой, челлендж дня, квесты, достижения, рейтинг,
+библиотека промптов, карта навыков (радар), сертификаты, рефералки. Прогресс —
+в localStorage (`neurocampus.v1`). Интеграция с Telegram: ready/expand,
+BackButton, haptic-отклик, автозаполнение имени из профиля Telegram.
 
 ## Структура
 
 ```
 neuroquest/
-├── index.html                  # Mini App (v0.2: вход → онбординг → профиль) — его отдаёт GitHub Pages
+├── index.html                  # Mini App «НейроКампус» — его отдаёт GitHub Pages
 ├── app/
 │   ├── config.py               # настройки из .env (pydantic-settings)
 │   ├── db.py                   # клиент Supabase
