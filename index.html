@@ -1635,7 +1635,7 @@ var VAL=validate();
 /* ══════════ СОСТОЯНИЕ ══════════ */
 var KEY='neuroquest.v2',S=null,saveT=null;
 var TG=null;try{TG=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null;}catch(e){TG=null;}
-var APPURL='';
+var APPURL='https://vladimir433345325435.github.io/neuroquest/';
 function tgBoot(){if(!TG)return;try{TG.ready();TG.expand();if(TG.disableVerticalSwipes)TG.disableVerticalSwipes();if(TG.setBackgroundColor)TG.setBackgroundColor('rgb(7,9,18)');}catch(e){}}
 function tgName(){try{if(TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user){var u=TG.initDataUnsafe.user;
 return String(u.first_name||u.username||'').slice(0,26);}}catch(e){}return '';}
@@ -2385,11 +2385,12 @@ VAL.checks.map(function(c){return '<div class="vrow">'+ic(c.ok?'check':'alert','
 '<div style="font-size:10.5px;color:var(--dim);font-family:var(--fm);padding:0 0 6px 30px">'+esc(c.v)+'</div>';}).join('')+
 '<div class="hr"></div><div style="font-size:11.5px;color:var(--mut)">Итого: '+VAL.cards+' карточек · '+VAL.micro+' вопросов в тестах подтем · '+VAL.final+' финальных = '+(VAL.micro+VAL.final)+' вопросов. Полка «Свежее»: '+VAL.freeCards+' карточек.</div></div>'+
 '<div class="card pad rev"><div class="ct">'+ic('list')+'Дневник</div>'+
-(S.diary.length?S.diary.slice(0,14).map(function(d){return '<div class="vrow"><span class="tag '+(d.kind==='free'?'tm':'tv')+'">'+esc(d.d)+'</span><span style="flex:1;min-width:0">'+esc(d.t)+'</span><span class="vok">+'+d.xp+'</span></div>';}).join(''):'<div class="empty">'+ic('list')+'<b>Пусто</b></div>')+'</div>'+
+(S.diary.length?S.diary.slice(0,14).map(function(d){return '<div class="vrow"><span class="tag '+(d.kind==='free'?'tm':'tv')+'">'+esc(d.d)+'</span><span style="flex:1;min-width:0">'+esc(d.t)+'</span><span class="vok">+'+d.xp+'</span></div>';}).join(''):'<div class="empty" style="align-items:flex-start;text-align:left"><b>Записей пока нет</b><span>Дневник собирает XP за карточки и тесты. Открой первую карточку модуля М1 — она займёт около двух минут.</span><button class="btn bp s" style="margin-top:8px" data-a="go" data-to="#/course">'+ic('play','s')+'К первой карточке</button></div>')+'</div>'+
 (function(){var days=[],mx=0,tot=0;for(var i=13;i>=0;i--){var d=iso(ago(i)),xp=0;S.diary.forEach(function(x){if(x.d===d)xp+=x.xp;});days.push({d:d,xp:xp});if(xp>mx)mx=xp;tot+=xp;}
 return '<div class="card pad rev" style="margin-top:15px"><div class="ct">'+ic('chart')+'Активность · 14 дней<span class="tag tv" style="margin-left:auto">+'+fmt(tot)+' XP</span></div>'+
 '<div class="actc">'+days.map(function(x,i){return '<div class="ab'+(x.xp===mx&&mx>0?' mx':(x.xp===0?' z':''))+'" style="height:'+(mx?Math.max(3,Math.round(x.xp/mx*100)):3)+'%" title="'+x.d+': +'+x.xp+' XP"></div>';}).join('')+'</div>'+
 '<div class="actl">'+days.map(function(x,i){return '<span>'+(i%2===0?x.d.slice(8):'&nbsp;')+'</span>';}).join('')+'</div>'+
+'<div style="font-size:11px;color:var(--dim);margin-top:7px">В среднем +'+fmt(Math.round(tot/14))+' XP в день · лучший день +'+fmt(mx)+'</div>'+
 '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:13px"><button class="btn bc s" data-a="rv-open">'+ic('refresh','s')+'Блиц-повторение'+(S.rev&&S.rev.n?' <span style="opacity:.72">· '+S.rev.ok+'/'+S.rev.n+'</span>':'')+'</button>'+
 '<button class="btn bgh s" data-a="share-prog">'+ic('viral','s')+'Поделиться прогрессом</button></div></div>';})()+
 '<div class="card pad rev" style="border-color:color-mix(in srgb,var(--dg) 30%,var(--bd))"><div class="ct" style="color:var(--dg)">'+ic('alert')+'Сброс</div>'+
@@ -2559,7 +2560,8 @@ modal('<div class="mb" style="text-align:center;padding:28px 22px">'+
 '<h2 style="font-family:var(--fd);font-size:21px;margin-bottom:9px">НейроКвест</h2>'+
 '<p style="color:var(--mut);font-size:13px;margin-bottom:16px">11 модулей строгой лестницей: от нейрона 1943 года до собственного проекта. 55 подтем по 6 составных карточек, тест с вариантами ответа после каждой подтемы (до '+META.microMax+' вопросов), финальный тест модуля с зачётом от 8 из 10. Полка «Свежее» доступна сразу.</p>'+
 '<div class="fld" style="text-align:left;margin-bottom:16px"><label>Имя для сертификатов</label><input class="inp" id="wn" maxlength="26" placeholder="Твоё имя" value="'+esc(S.user.name)+'"></div>'+
-'<button class="btn bp lg" style="width:100%" data-a="welcome">'+ic('play')+'Начать модуль М1</button></div>');},800);}
+'<button class="btn bp lg" style="width:100%" data-a="welcome">'+ic('play')+'Начать модуль М1</button>'+
+'<div style="font-size:11.5px;color:var(--dim);margin-top:10px">Первая карточка займёт около двух минут — дальше по 6 карточек на подтему.</div></div>');},800);}
 save();}
 try{boot();}catch(err){var ap=$('#app');if(ap)ap.innerHTML='<div class="empty">'+ic('alert')+'<b>Ошибка запуска</b><span>'+esc(err.message)+'</span></div>';}
 </script>
