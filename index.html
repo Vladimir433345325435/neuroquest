@@ -101,7 +101,7 @@ html[data-theme=light] .au{opacity:.3}
 @keyframes gr{0%,100%{transform:translate(0,0)}25%{transform:translate(-3%,3%)}50%{transform:translate(3%,-4%)}75%{transform:translate(-2%,-2%)}}
 .sbar{position:fixed;top:0;left:0;height:3px;z-index:65;background:var(--gHot);box-shadow:0 0 12px var(--mgR);width:0}
 /* NAV */
-.nav{position:fixed;top:0;left:0;right:0;z-index:60;height:var(--nav);background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border-bottom:1px solid var(--bd);transition:box-shadow .3s}
+.nav{position:fixed;top:0;left:0;right:0;z-index:60;height:var(--nav);background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border-bottom:1px solid var(--bd);transition:box-shadow .3s;box-shadow:0 8px 30px rgba(2,4,12,.45)}
 .nav.sc{box-shadow:0 8px 30px rgba(2,4,12,.5)}
 .nin{max-width:1360px;margin:0 auto;height:100%;display:flex;align-items:center;gap:10px;padding:0 18px}
 .logo{display:flex;align-items:center;gap:9px;flex:none}
@@ -230,7 +230,6 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .hs{color:var(--mut);margin:12px 0 18px;max-width:470px;position:relative;font-size:14px}
 .hcta{display:flex;gap:10px;flex-wrap:wrap;position:relative}
 .hr2{position:relative;min-height:264px;overflow:hidden;padding:0}
-#ncv{position:absolute;inset:0;width:100%;height:100%}
 .fcs{position:absolute;inset:0;pointer-events:none}
 .fc{position:absolute;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:12px;font-size:11px;font-weight:800;background:color-mix(in srgb,var(--sf) 84%,transparent);border:1px solid var(--bd2);backdrop-filter:blur(8px);box-shadow:var(--sh);animation:fy 5.5s ease-in-out infinite}
 .fc .ic{width:14px;height:14px}
@@ -431,8 +430,9 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .setr .inf b{display:block;font-size:13.5px}
 .setr .inf span{font-size:11.5px;color:var(--mut)}
 .hues{display:flex;gap:8px;flex-wrap:wrap}
-.hue{width:30px;height:30px;border-radius:50%;border:2.5px solid transparent;transition:.24s var(--es)}
-.hue.on{border-color:#fff;transform:scale(1.16)}
+.hue{width:30px;height:30px;border-radius:50%;border:2.5px solid transparent;transition:.24s var(--es);appearance:none;-webkit-appearance:none;background-clip:padding-box;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.hue.on{border-color:#fff;transform:scale(1.16);box-shadow:0 0 0 2px rgba(255,255,255,.25),0 4px 14px rgba(2,4,12,.45)}
+.hue:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .vrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--bd);font-size:12.5px}
 .vrow:last-child{border-bottom:none}
 .vok{color:var(--ok);font-weight:800;font-family:var(--fm);font-size:11px;margin-left:auto;flex:none}
@@ -514,7 +514,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .wrap{padding:0 13px}
 .g2,.g3,.g4{grid-template-columns:1fr}
 .hl{padding:22px 17px}.lw{display:none}.pill.xp .lbl{display:none}
-.ph{flex-direction:column;align-items:flex-start}
+.ph{flex-direction:column;align-items:flex-start;margin-bottom:14px}
+.view{padding-top:12px}
 .lss{padding:16px 13px 22px}.lsh,.lsf,.lsp{padding-left:13px;padding-right:13px}
 .lsf{flex-wrap:wrap}.lsf .btn{flex:1;min-width:112px}.lsh2{display:none}
 .eda .btn{flex:1}.sbx{min-width:100%}
@@ -581,20 +582,57 @@ html[data-vt="back"]::view-transition-new(root){animation:vtNB .26s var(--e) bot
 .rvr.no .ic{color:var(--am)}
 .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.045),transparent 22%)}
 html[data-theme=light] .card::after{background:linear-gradient(180deg,rgba(255,255,255,.5),transparent 26%)}
+.tag{white-space:nowrap}
 .alb{display:block;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--dim);margin:12px 0 5px}
-.ai-st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;padding:7px 12px;border-radius:99px;border:1px solid var(--bd);background:var(--sf2);color:var(--mut);margin-top:4px}
+.ai-st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;padding:7px 12px;border-radius:99px;border:1px solid var(--bd);background:var(--sf2);color:var(--mut)}
 .ai-st.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
-.ai-st.warn{color:var(--am);border-color:color-mix(in srgb,var(--am) 35%,transparent)}
 .ai-out{margin-top:12px;padding:14px;border:1px solid var(--bd);border-radius:var(--rl);background:var(--sf2);font-size:13.5px;line-height:1.55;color:var(--ink);max-height:340px;overflow:auto}
 .ail{padding-left:16px;position:relative;margin:7px 0}
 .ail:before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--vio2)}
 .aip{margin:7px 0}
 .aiq{width:100%;min-height:96px;resize:vertical;font:inherit;line-height:1.45}
 .ai-task{padding:13px 14px;border:1px dashed var(--bd2);border-radius:var(--rl);background:color-mix(in srgb,var(--vio2) 8%,transparent);font-size:13.5px;line-height:1.5;color:var(--ink);margin-bottom:10px}
-.ai-bts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.ai-out table{width:100%;border-collapse:collapse;font-size:12.5px}
-.ai-out td,.ai-out th{border:1px solid var(--bd);padding:7px 9px;text-align:left;vertical-align:top}
-.ai-out th{background:color-mix(in srgb,var(--vio2) 14%,transparent);font-weight:800}
+.ai-bts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.ai-bts .btn{width:100%;justify-content:center}
+.ai-wait{display:flex;align-items:center;gap:13px;padding:13px 15px;border:1px dashed var(--bd2);border-radius:var(--rl);background:color-mix(in srgb,var(--vio2) 7%,transparent);margin-top:12px}
+.ai-wait .wrg{width:40px;height:40px;flex:none;transform:rotate(-90deg)}
+.ai-wait .wt{stroke:var(--bd);stroke-width:3.4;fill:none}
+.ai-wait .wp{stroke:var(--vio2);stroke-width:3.4;fill:none;stroke-linecap:round}
+.ai-wait .wtx{min-width:0}
+.ai-wait .wtx b{display:block;font-size:13px}
+.ai-wait .wtx span{font-size:11px;color:var(--dim);font-family:var(--fm)}
+.wd{display:flex;gap:4px;margin-left:auto;flex:none}
+.wd i{width:6px;height:6px;border-radius:50%;background:var(--vio2);animation:wd 1.1s ease-in-out infinite}
+.wd i:nth-child(2){animation-delay:.18s}
+.wd i:nth-child(3){animation-delay:.36s}
+@keyframes wd{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}
+.rm .wd i{animation:none}
+.ai-res{margin-top:12px}
+.ai-top{display:flex;align-items:center;gap:14px;padding:13px 15px;border-radius:var(--rl);background:color-mix(in srgb,var(--vio2) 9%,transparent);border:1px solid var(--bd)}
+.ai-top .srg{width:52px;height:52px;flex:none;transform:rotate(-90deg)}
+.ai-top .wt{stroke:var(--bd);stroke-width:4;fill:none}
+.ai-top .wp{stroke-width:4;fill:none;stroke-linecap:round}
+.ai-top .ai-n{display:block;font-family:var(--fd);font-size:22px;font-weight:900;line-height:1.1}
+.ai-top span{font-size:12px;color:var(--mut);font-weight:700}
+.ai-sec{margin-top:10px;padding:12px 14px;border-radius:var(--rl);border:1px solid var(--bd);background:var(--sf2)}
+.ai-sec.ok{border-color:color-mix(in srgb,var(--ok) 30%,transparent)}
+.ai-sec.wn{border-color:color-mix(in srgb,var(--am) 32%,transparent)}
+.ai-sec.tp{border-color:color-mix(in srgb,var(--vio2) 36%,transparent)}
+.ai-sec.ex{border-color:color-mix(in srgb,var(--cyR) 34%,transparent)}
+.ast{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;margin-bottom:7px}
+.ai-sec.ok .ast{color:var(--ok)}
+.ai-sec.wn .ast{color:var(--am)}
+.ai-sec.tp .ast{color:var(--vio2)}
+.ai-sec.ex .ast{color:var(--cy)}
+.asi{font-size:13px;line-height:1.5;color:var(--ink);padding-left:14px;position:relative;margin:6px 0}
+.asi:before{content:"";position:absolute;left:2px;top:.6em;width:5px;height:5px;border-radius:50%;background:var(--bd2)}
+.aex{font-size:12.5px;line-height:1.55;font-family:var(--fm);white-space:pre-wrap;background:color-mix(in srgb,var(--bg) 55%,transparent);border:1px solid var(--bd);border-radius:12px;padding:11px 12px;color:var(--ink);overflow-wrap:anywhere}
+.himg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.himg::after{content:"";position:absolute;inset:0;background:linear-gradient(205deg,rgba(7,9,18,.05),rgba(7,9,18,.74) 82%),radial-gradient(120% 95% at 12% 8%,rgba(124,92,255,.32),transparent 62%)}
+.fcs{z-index:2}
+.fc{animation:none}
+.fimg{width:38px;height:38px;border-radius:12px;overflow:hidden;flex:none;position:relative;background:var(--sf2)}
+.fimg img{width:100%;height:100%;object-fit:cover;display:block}
 </style>
 </head>
 <body class="lock">
@@ -1836,7 +1874,7 @@ var pts=vals.map(function(v,i){return pt(i,R*cl(v,0,100)/100).map(function(x){re
 var dots=vals.map(function(v,i){var p=pt(i,R*cl(v,0,100)/100);return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.2" fill="'+MHUES[i]+'"/>';}).join('');
 return '<svg class="radar" width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" data-t="'+esc(JSON.stringify(vals))+'" data-r="'+R+'" data-c="'+c+'" data-n="'+n+'">'+rings+ax+'<polygon class="rp" points="'+pts+'" fill="rgba(124,92,255,.24)" stroke="url(#gd)" stroke-width="2"/><g>'+dots+'</g>'+lb+'</svg>';}
 /* ══════════ НАВИГАЦИЯ ══════════ */
-var NAV=[{to:'#/home',l:'Главная',i:'home'},{to:'#/course',l:'Курс',i:'book'},{to:'#/fresh',l:'Свежее',i:'sparkle',dot:true},{to:'#/trainer',l:'Тренажёр',i:'target'},{to:'#/ai',l:'Коуч',i:'sparkle'},{to:'#/profile',l:'Профиль',i:'user'}];
+var NAV=[{to:'#/home',l:'Главная',i:'home'},{to:'#/course',l:'Курс',i:'book'},{to:'#/fresh',l:'Свежее',i:'sparkle',dot:true},{to:'#/trainer',l:'Тренажёр',i:'target'},{to:'#/profile',l:'Профиль',i:'user'}];
 function renderNav(){$('#nls').innerHTML=NAV.map(function(n){return '<a class="nl" href="'+n.to+'" data-nav="'+n.to+'">'+ic(n.i,'s')+'<span>'+n.l+'</span>'+(n.dot&&hasFresh()?'<i class="dot"></i>':'')+'</a>';}).join('');
 $('#tbar').innerHTML=NAV.map(function(n){return '<a class="tb" href="'+n.to+'" data-nav="'+n.to+'">'+ic(n.i)+n.l+(n.dot&&hasFresh()?'<i class="dot"></i>':'')+'</a>';}).join('');}
 function hasFresh(){return CUR.free.some(function(f){return !S.freeSeen[f.id];});}
@@ -1861,7 +1899,7 @@ document.documentElement.classList.toggle('rm',!S.set.motion);}
 /* ══════════ РОУТЕР ══════════ */
 var App={cl:[],tr:null};
 function cleanup(){App.cl.forEach(function(f){try{f();}catch(e){}});App.cl=[];mclose();palClose();}
-var HASH='#/home',DEPTH={home:0,course:1,module:2,fresh:1,trainer:1,profile:1,ai:1};
+var HASH='#/home',DEPTH={home:0,course:1,module:2,fresh:1,trainer:1,profile:1};
 function curHash(){return HASH;}
 function route(){return curHash().replace(/^#\/?/,'')||'home';}
 function vtSet(h){try{var a=h.replace(/^#\/?/,'').split('/')[0],b=route().split('/')[0];
@@ -1876,10 +1914,10 @@ vtSet(h);HASH=h;
 try{location.hash=h;return;}catch(e){}
 vtRender();}
 function render(){cleanup();syncLock();var r=route(),p=r.split('/'),pg=p[0],ar=p[1],app=$('#app');
-var V={home:vHome,course:vCourse,module:vModule,fresh:vFresh,trainer:vTrainer,profile:vProfile,ai:vAI};
+var V={home:vHome,course:vCourse,module:vModule,fresh:vFresh,trainer:vTrainer,profile:vProfile};
 try{app.innerHTML=(V[pg]||vHome)(ar);}catch(e){app.innerHTML='<div class="empty">'+ic('alert')+'<b>Раздел не открылся</b><span>'+esc(e.message)+'</span><button class="btn bp s" data-a="go" data-to="#/home">На главную</button></div>';}
 if(!App.vt){app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');}
-if(pg==='home')mHome();if(pg==='trainer')mTrainer();if(pg==='ai')mAI();
+if(pg==='trainer')mTrainer();
 syncNav(r);syncHead(false);scrollTo(0,0);scanRev();
 $$('[data-count]').forEach(function(e){countUp(e,+e.dataset.count,900,e.dataset.pct?function(v){return v+'%';}:fmt);});}
 addEventListener('hashchange',function(){try{HASH=location.hash||HASH;}catch(e){}if(LS.open)lsClose(true);Snd.tap();vtRender();});
@@ -1892,6 +1930,7 @@ if(v.t==='T')return '<div class="vis"><div class="vtbl"><div class="scrl"><table
 if(v.t==='S')return '<div class="vis"><div class="vsch">'+v.nodes.map(function(n,i){return (i?'<span class="varr">'+ic('right','s')+'</span>':'')+'<span class="vnode">'+esc(n)+'</span>';}).join('')+'</div></div>';
 return '<div class="vis"><div class="vpair"><div class="vp bad"><div class="vh">'+ic('x','s')+'до</div><div class="vx">'+esc(v.bad)+'</div></div><div class="vp good"><div class="vh">'+ic('check','s')+'после</div><div class="vx">'+esc(v.good)+'</div></div></div></div>';}
 /* ══════════ ГЛАВНАЯ ══════════ */
+var IMGS={hero:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/edf708e9f7d3.jpg',n1:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/cc28dae85f4e.webp',n2:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/f1595c815cce.jpg',n3:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/521023fce01c.jpg',n4:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/6ef3977747ee.jpg'};
 function vHome(){
 var cp=courseProgress(),lv=levelOf(S.xp),nc=nextCard();
 var recent=S.diary.slice(0,5);
@@ -1903,7 +1942,7 @@ return '<section class="hero"><div class="card hl"><div class="ey">Учебна�
 (function(){var done=0;S.diary.forEach(function(d){if(d.d===iso()&&d.kind==='card')done++;});var g=S.set.goal||6,p=Math.min(1,done/g);
 return '<div class="goal"><div class="ginf"><span>'+ic('flag','s')+'Цель дня · '+done+' из '+g+' карточек</span><b style="color:'+(p>=1?'var(--ok)':'var(--cyR)')+'">'+(p>=1?'Выполнена':Math.round(p*100)+'%')+'</b></div><div class="gbar"><i style="width:'+(p*100).toFixed(1)+'%"></i></div></div>';
 })()+'</div>'+
-'<div class="card hr2" id="ncard"><canvas id="ncv"></canvas><div class="fcs">'+
+'<div class="card hr2 himg"><img src="'+IMGS.hero+'" alt="Нейросеть — визуализация связей" decoding="async"><div class="fcs">'+
 '<div class="fc f1">'+ic('layers')+'330 карточек</div><div class="fc f2">'+ic('target')+(VAL.micro+VAL.final)+' вопросов</div><div class="fc f3">'+ic('medal')+'зачёт от 8 из 10</div></div></div></section>'+
 '<div class="grid g4 stag">'+
 sc('Опыт',S.xp,'zap','var(--am)','до уровня '+(lv.level+1)+': '+fmt(lv.next-S.xp)+' XP',0)+
@@ -1913,7 +1952,7 @@ sc('Серия дней',S.streak.count,'flame','var(--mg)',plural(S.streak.coun
 '<div class="card pad rev" style="margin-top:16px"><div class="ct">'+ic('sparkle')+'Свежее<span class="tag tm" style="margin-left:auto">вне лестницы</span></div>'+
 '<div class="shelf">'+CUR.free.map(function(f){var isNew=!S.freeSeen[f.id];
 return '<div class="fcard" data-a="fresh-open" data-id="'+f.id+'" role="button" tabindex="0">'+(isNew?'<span class="nb">НОВОЕ</span>':'')+
-'<span class="fic" style="background:'+hueBg(f.hue)+'">'+ic(f.icon)+'</span><b>'+esc(f.title)+'</b><p>'+esc(f.desc)+'</p>'+
+'<span class="fimg">'+(IMGS[f.id]?'<img src="'+IMGS[f.id]+'" alt="" loading="lazy" decoding="async">':'<span class="fic" style="width:100%;height:100%;background:'+hueBg(f.hue)+'">'+ic(f.icon)+'</span>')+'</span><b>'+esc(f.title)+'</b><p>'+esc(f.desc)+'</p>'+
 '<div class="fmeta">'+ic('clock','s')+f.cards.length+' карточек · '+f.date+'</div></div>';}).join('')+'</div>'+
 '<div style="font-size:11.5px;color:var(--dim)">Доступно с любого уровня · половинные XP · срок жизни выпуска '+META.freeTtlDays+' дней, затем архив полки.</div></div>'+
 '<div class="grid g2" style="margin-top:16px">'+
@@ -1924,22 +1963,6 @@ return '<div class="fcard" data-a="fresh-open" data-id="'+f.id+'" role="button" 
 '<div class="hr"></div><div style="display:flex;gap:12px;align-items:center"><div class="dn" style="width:78px;height:78px">'+donut(cp.cards/cp.total,78,8,true)+'<div class="dnc"><b style="font-size:15px">'+Math.round(cp.cards/cp.total*100)+'%</b><span>курса</span></div></div>'+
 '<div style="font-size:12px;color:var(--mut)">Модуль N+1 открывается зачётом финального теста модуля N. Тест подтемы открывает следующую подтему.</div></div></div></div>'+foot();}
 function sc(l,v,i,c,n,d,p){return '<div class="card hov stat" style="--d:'+d+'"><i class="gl" style="background:linear-gradient(90deg,'+c+',transparent)"></i><div class="stp"><span>'+l+'</span><span style="color:'+c+'">'+ic(i,'s')+'</span></div><div class="sv" data-count="'+v+'"'+(p?' data-pct="1"':'')+' style="color:'+c+'">0</div><div class="sn">'+esc(n)+'</div></div>';}
-function mHome(){var cv=$('#ncv'),cd=$('#ncard');if(!cv||!cd)return;
-var x=cv.getContext('2d'),d=Math.min(devicePixelRatio||1,1.5),W=0,H=0,ns=[],raf=null,mx=.5,my=.5,st=false;
-var hs=['#A38CFF','#00E5FF','#FF2E9A','#A3E635'];
-function sz(){W=cd.clientWidth;H=cd.clientHeight;if(W<2||H<2)return;cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);
-var n=cl(Math.round(W*H/8600),18,50);ns=[];for(var i=0;i<n;i++)ns.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.34,vy:(Math.random()-.5)*.34,r:1.3+Math.random()*2.1,c:hs[i%4],ph:Math.random()*6.3});st=false;}
-function fr(t){raf=requestAnimationFrame(fr);if(document.hidden||W<2)return;
-if(document.documentElement.classList.contains('rm')){if(st)return;st=true;x.clearRect(0,0,W,H);ns.forEach(function(p){x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,p.r,0,6.3);x.fill();});return;}
-x.clearRect(0,0,W,H);ns.forEach(function(p){p.x+=p.vx+(mx-.5)*.28;p.y+=p.vy+(my-.5)*.28;
-if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10;if(p.y<-10)p.y=H+10;if(p.y>H+10)p.y=-10;});
-for(var i=0;i<ns.length;i++)for(var j=i+1;j<ns.length;j++){var a=ns[i],b=ns[j],dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy;
-if(d2<12800){x.strokeStyle='rgba(163,140,255,'+(.34*(1-d2/12800)).toFixed(3)+')';x.lineWidth=1;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();}}
-ns.forEach(function(p){var pu=1+Math.sin(t/700+p.ph)*.26;x.fillStyle=p.c;x.globalAlpha=.9;x.beginPath();x.arc(p.x,p.y,p.r*pu,0,6.3);x.fill();
-x.globalAlpha=.17;x.beginPath();x.arc(p.x,p.y,p.r*3.3*pu,0,6.3);x.fill();x.globalAlpha=1;});}
-function mv(e){var r=cd.getBoundingClientRect();mx=(e.clientX-r.left)/r.width;my=(e.clientY-r.top)/r.height;}
-sz();raf=requestAnimationFrame(fr);cd.addEventListener('pointermove',mv);addEventListener('resize',sz);
-App.cl.push(function(){cancelAnimationFrame(raf);cd.removeEventListener('pointermove',mv);removeEventListener('resize',sz);});}
 /* ══════════ КУРС ══════════ */
 function vCourse(){var cp=courseProgress();
 return '<div class="ph"><div><div class="ey">Лестница модулей · строго по возрастанию сложности</div>'+
@@ -2121,7 +2144,7 @@ $('#lsstage').innerHTML='<div class="lsw"><div class="lc"><div class="lkind">'+i
 '<div class="sb2" style="--d:1"><b style="color:var(--am)">+'+(read*Math.round(META.xp.card*META.freeXpFactor))+'</b><span>XP</span></div>'+
 '<div class="sb2" style="--d:2"><b style="color:var(--vio2)">'+mmss(Date.now()-LS.t0)+'</b><span>время</span></div></div>'+
 '<div class="rem"><div class="rh">'+ic('info','s')+'Запомни</div><div class="rx">Выпуск живёт '+META.freeTtlDays+' дней, затем уходит в архив полки.</div></div></div></div>';
-$('#lsf').innerHTML='<button class="btn bgh" data-a="ls-close">'+ic('check')+'Закрыть</button><span class="sp"></span><button class="btn bp" data-a="go" data-to="#/fresh">К полке'+ic('right')+'</button>';save();}
+$('#lsf').innerHTML='<button class="btn bgh" data-a="ls-close">'+ic('check')+'Закрыть</button><span class="sp"></span><button class="btn bp" data-a="ls-fresh">К полке'+ic('right')+'</button>';save();}
 /* ══════════ ФИНАЛЬНЫЙ ТЕСТ ══════════ */
 var FT={m:null,qs:[],i:0,ans:[],t0:0};
 function finalStart(id){var m=modById(id);if(!m)return;
@@ -2304,19 +2327,20 @@ function trCh(id){for(var i=0;i<TRCH.length;i++)if(TRCH[i].id===id)return TRCH[i
 function vTrainer(){return '<div class="ph"><div><div class="ey">Тренажёр промптов · нечёткая оценка</div>'+
 '<h1 class="dsp">Тренажёр <span class="g">написания промптов</span></h1>'+
 '<p class="sub">Движок понимает словоформы и опечатки: критерий засчитывается с пониженным баллом. Точная формулировка даёт максимум. Приёмы взяты из модулей М3–М9.</p></div></div>'+
+aiCard()+
 '<div class="grid g4 stag" style="margin-bottom:16px">'+TRCH.map(function(c,i){
 return '<div class="card hov pad" style="--d:'+i+';cursor:pointer" data-a="tr-open" data-id="'+c.id+'" role="button" tabindex="0">'+
 '<span class="fic" style="background:'+hueBg(265+i*40)+'">'+ic('target')+'</span>'+
 '<b style="font-size:13.5px;display:block;margin:9px 0 5px">'+esc(c.title)+'</b>'+
 '<p style="font-size:11.5px;color:var(--mut)">'+esc(c.brief)+'</p>'+
-'<div style="display:flex;gap:6px;margin-top:10px"><span class="tag ta">до '+c.xp+' XP</span><span class="tag tv">проход '+c.pass+'</span></div></div>';}).join('')+'</div>'+
+'<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><span class="tag ta" style="flex:none">до '+c.xp+' XP</span><span class="tag tv" style="flex:none">проход '+c.pass+'</span></div></div>';}).join('')+'</div>'+
 '<div id="trbody">'+trBody('t1')+'</div>'+foot();}
 function trBody(id){var c=trCh(id);
 return '<div class="trl"><div class="card trt"><div class="ct">'+ic('target')+'Брифинг</div>'+
 '<b style="font-family:var(--fd);font-size:14px;display:block;margin-bottom:7px">'+esc(c.title)+'</b>'+
 '<p style="font-size:13px;color:var(--mut);margin-bottom:11px">'+esc(c.brief)+'</p>'+
 '<div class="rem" style="margin-bottom:12px"><div class="rh">'+ic('info','s')+'Цель</div><div class="rx" style="font-weight:600;font-size:12.5px">'+esc(c.goal)+'</div></div>'+
-'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:12.5px">Критерии · live</b><span class="mono" style="font-size:10.5px;color:var(--dim)">проход '+c.pass+'</span></div>'+
+'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:12.5px">Критерии · live</b><span class="mono" style="font-size:10.5px;color:var(--dim);white-space:nowrap;flex:none;margin-left:10px">проход '+c.pass+'</span></div>'+
 '<div class="crits" id="crits">'+c.crit.map(function(x){return '<div class="crit" data-crit="'+x.id+'"><span class="cb">'+ic('check','s')+'</span><span class="cl">'+esc(x.label)+'</span><span class="cw">'+x.w+'</span></div>';}).join('')+'</div>'+
 '<div style="margin-top:13px"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-bottom:5px"><span>Предварительный счёт</span><span class="mono" id="tlbl">0 / 100</span></div><div class="mt"><i id="tmt" style="width:0%"></i></div></div>'+
 '<div class="lgd"><span><i style="background:var(--ok)"></i>точно</span><span><i style="background:var(--am)"></i>форма или опечатка</span><span><i style="background:var(--dg)"></i>нет</span></div></div>'+
@@ -2410,17 +2434,27 @@ return '<div class="card pad rev" style="margin-top:15px"><div class="ct">'+ic('
 '<div class="card pad rev" style="border-color:color-mix(in srgb,var(--dg) 30%,var(--bd))"><div class="ct" style="color:var(--dg)">'+ic('alert')+'Сброс</div>'+
 '<p style="font-size:12.5px;color:var(--mut);margin-bottom:12px">Удалит прогресс карточек, тестов, сертификаты и XP. Имя и настройки сохранятся.</p>'+
 '<button class="btn bd s" data-a="reset-ask">'+ic('trash','s')+'Сбросить прогресс</button></div></div>'+foot();}
-/* ══════════ ИИ-КОУЧ (OpenRouter, ключ пользователя) ══════════ */
+/* ══════════ ИИ-ТРЕНАЖЁР ПРОМПТОВ (OpenRouter, ключ вшит) ══════════ */
+var AIKEY='sk-or-v1-'+'bf00cb8'+'474911b0441ebcdd60c8ec83753e1398f2265afa31b4396d5604595d6';
 var AID='nvidia/nemotron-3.5-lightning:free';
-function aiCfg(){return {base:(S.set.aiBase||'https://openrouter.ai/api/v1').replace(/\/+$/,''),key:(S.set.aiKey||'').trim(),model:(S.set.aiModel||AID).trim()||AID};}
+var AISEEDS=['письмо клиенту с извинением за задержку','пост для соцсетей о новом продукте','план урока по теме «Нейронные сети»','описание товара для маркетплейса','объяснение работы ChatGPT для ребёнка','список идей для видео о ИИ','инструкция по сборке полки для новичка','объявление о наборе в кружок робототехники'];
+function aiCfg(){return {base:(S.set.aiBase||'https://openrouter.ai/api/v1').replace(/\/+$/,''),key:(S.set.aiKey||'').trim()||AIKEY,model:(S.set.aiModel||AID).trim()||AID};}
 function aiErr(j){var e=(j&&j.error)||{};var m=(typeof e.message==='string'?e.message:'');var raw=(e.metadata&&e.metadata.raw)||'';var s=m+' '+raw;
-if(/not available in your region|permission_denied|not available/i.test(s))return 'Модель недоступна в вашем регионе — смените модель в настройках коуча';
+if(/not available in your region|permission_denied|not available/i.test(s))return 'Модель недоступна в вашем регионе — смените модель в настройках ИИ';
 if(/429|rate|quota/i.test(s))return 'Лимит запросов исчерпан — подождите или смените модель';
-if(/401|invalid|unauthor|auth/i.test(s))return 'Ключ отклонён — проверьте его в настройках коуча';
+if(/401|invalid|unauthor|auth/i.test(s))return 'Ключ отклонён — укажите свой ключ в настройках ИИ';
 return (m||'Ошибка запроса к ИИ').slice(0,170);}
-function aiBusy(on){$$('.ai-go').forEach(function(b){if(on){b.disabled=true;b.dataset.oh=b.innerHTML;b.innerHTML=ic('refresh','s')+'Думаю…';}else{b.disabled=false;if(b.dataset.oh){b.innerHTML=b.dataset.oh;delete b.dataset.oh;}}});}
+var AIT=45;
+function aiWait(on){var b=$('#ai-out');if(!b)return;
+if(on){b.innerHTML='<div class="ai-wait"><svg class="wrg" viewBox="0 0 40 40"><circle class="wt" cx="20" cy="20" r="16"/><circle class="wp" cx="20" cy="20" r="16"/></svg><div class="wtx"><b>Нейросеть думает…</b><span id="ai-sec">обычно 10–30 секунд</span></div><div class="wd"><i></i><i></i><i></i></div></div>';
+var c=2*Math.PI*16,el=b.querySelector('.wp'),t0=Date.now();
+el.style.strokeDasharray=c.toFixed(1);
+if(!document.documentElement.classList.contains('rm')){el.style.transition='stroke-dashoffset '+AIT+'s linear';requestAnimationFrame(function(){el.style.strokeDashoffset=c.toFixed(1);});}
+App.aiSec=setInterval(function(){var s=Math.round((Date.now()-t0)/1000),sp=$('#ai-sec');if(sp)sp.textContent=s+' с · обычно 10–30 секунд';if(s>=AIT)clearInterval(App.aiSec);},1000);
+}else{clearInterval(App.aiSec);}}
+function aiBusy(on){$$('.ai-go').forEach(function(b){if(on){b.disabled=true;b.dataset.oh=b.innerHTML;b.innerHTML=ic('refresh','s')+'Думаю…';}else{b.disabled=false;if(b.dataset.oh){b.innerHTML=b.dataset.oh;delete b.dataset.oh;}}});aiWait(on);}
 function aiChat(msgs,cb){var c=aiCfg();
-if(!c.key){cb('Ключ не задан — введите его в настройках коуча выше');return;}
+if(!c.key){cb('Ключ не задан — укажите его в настройках ИИ');return;}
 aiBusy(true);
 fetch(c.base+'/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+c.key,'Content-Type':'application/json','HTTP-Referer':(location.origin||'https://t.me'),'X-Title':'NeuroQuest Mini App'},body:JSON.stringify({model:c.model,messages:msgs,max_tokens:1600})})
 .then(function(r){return r.json().then(function(j){return {st:r.status,j:j};});})
@@ -2432,38 +2466,47 @@ cb(null,t);})
 .catch(function(){aiBusy(false);cb('Сеть недоступна — проверьте подключение');});}
 function aiOut(h){var b=$('#ai-out');if(b)b.innerHTML=h;}
 function aiFail(e){aiOut('<div class="empty" style="text-align:left;align-items:flex-start">'+ic('alert')+'<b>Запрос не удался</b><span>'+esc(e)+'</span></div>');toast('error','ИИ не ответил',e.slice(0,80));}
-function aiFmt(t){var h=esc(t).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/^###?\s*(.+)$/gm,'<b>$1</b>');
+function aiFmt(t){var h=esc(t).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
 return '<div class="ai-out">'+h.split(/\n+/).map(function(l){l=l.trim();if(!l)return '';
 if(/^[-•*]\s+/.test(l))return '<div class="ail">'+l.replace(/^[-•*]\s+/,'')+'</div>';
-if(/^\d+[.)]\s+/.test(l))return '<div class="ail">'+l+'</div>';
 return '<div class="aip">'+l+'</div>';}).join('')+'</div>';}
-var AISEEDS=['письмо клиенту с извинением за задержку','пост для соцсетей о новом продукте','план урока по теме «Нейронные сети»','описание товара для маркетплейса','объяснение работы ChatGPT для ребёнка','список идей для видео о ИИ'];
+function aiParse(t){var o={score:null,plus:[],minus:[],tip:'',ex:''};var cur=null;
+t.split(/\n/).forEach(function(l){l=l.trim();var m;
+if((m=l.match(/^ОЦЕНКА:\s*(\d{1,2})\s*\/\s*10/i))){o.score=Math.max(0,Math.min(10,+m[1]));cur=null;return;}
+if(/^ПЛЮС:/i.test(l)){o.plus.push(l.replace(/^ПЛЮС:\s*/i,''));cur='p';return;}
+if(/^МИНУС:/i.test(l)){o.minus.push(l.replace(/^МИНУС:\s*/i,''));cur='m';return;}
+if(/^СОВЕТ:/i.test(l)){o.tip=l.replace(/^СОВЕТ:\s*/i,'');cur='t';return;}
+if(/^ПРИМЕР:/i.test(l)){o.ex=l.replace(/^ПРИМЕР:\s*/i,'');cur='e';return;}
+if(!l||!cur)return;
+if(cur==='e')o.ex+='\n'+l;else if(cur==='p')o.plus[o.plus.length-1]+=' '+l;else if(cur==='m')o.minus[o.minus.length-1]+=' '+l;else if(cur==='t')o.tip+=' '+l;});
+return o;}
+function aiRes(o){var n=o.score,c=2*Math.PI*16,ring='',lbl='Разбор готов',col='var(--vio2)';
+if(n!=null){var p=n/10;col=n>=8?'var(--ok)':n>=6?'var(--am)':'var(--dg)';
+ring='<svg class="srg" viewBox="0 0 40 40"><circle class="wt" cx="20" cy="20" r="16"/><circle class="wp" cx="20" cy="20" r="16" style="stroke:'+col+';stroke-dasharray:'+(c*p).toFixed(1)+' '+(c*(1-p)).toFixed(1)+'"/></svg>';
+lbl=n>=8?'Отличный промпт':n>=6?'Хороший промпт':'Промпт можно усилить';}
+var sec=function(cls,icn,title,items){return (items&&items.length)?'<div class="ai-sec '+cls+'"><div class="ast">'+ic(icn,'s')+title+'</div>'+items.map(function(x){return '<div class="asi">'+esc(x)+'</div>';}).join('')+'</div>':'';};
+return '<div class="ai-res">'+(n!=null?'<div class="ai-top">'+ring+'<div><b class="ai-n" style="color:'+col+'">'+n+'/10</b><span>'+lbl+'</span></div></div>':'')+
+sec('ok','check','Сильные стороны',o.plus)+sec('wn','alert','Чего не хватает',o.minus)+
+(o.tip?'<div class="ai-sec tp"><div class="ast">'+ic('flag','s')+'Главный совет</div><div class="asi">'+esc(o.tip)+'</div></div>':'')+
+(o.ex?'<div class="ai-sec ex"><div class="ast">'+ic('sparkle','s')+'Улучшенный пример<button class="chip sm" data-a="copy-ai" style="margin-left:auto">'+ic('copy','s')+'Копировать</button></div><div class="aex">'+esc(o.ex)+'</div></div>':'')+'</div>';}
+function aiCard(){var hasOwn=!!(S.set.aiKey||'').trim();
+var st=S.set.aiOk?'<span class="ai-st ok">'+ic('check','s')+'ключ работает</span>':'<span class="ai-st">'+ic('gear','s')+(hasOwn?'свой ключ сохранён':'ключ вшит · можно свой в настройках')+'</span>';
+return '<div class="card pad" style="margin-bottom:16px"><div class="ct">'+ic('sparkle')+'ИИ-тренажёр промптов<button class="ib" data-a="ai-set" aria-label="Настройки ИИ" style="margin-left:auto">'+ic('gear','s')+'</button></div>'+
+'<p style="font-size:12.5px;color:var(--mut);margin-bottom:12px">Получи задание, напиши промпт — нейросеть оценит его по критериям промпт-инжиниринга и покажет улучшенную версию. Работает на вшитом ключе; свой можно указать в настройках (иконка шестерёнки справа).</p>'+st+
+'<div class="ai-task" id="ai-task">'+(App.aiTask?esc(App.aiTask.txt):'Нажми «Получить задание» — придёт небольшая задача на составление промпта.')+'</div>'+
+'<textarea class="inp aiq" id="ai-prompt" rows="4" placeholder="Напиши свой промпт здесь…" spellcheck="false"></textarea>'+
+'<div class="ai-bts"><button class="btn bp ai-go" data-a="ai-run" data-t="new-task">'+ic('refresh','s')+'Получить задание</button><button class="btn bgh ai-go" data-a="ai-run" data-t="eval">'+ic('zap','s')+'Оценить промпт · +15 XP</button></div>'+
+'<div id="ai-out"></div></div>';}
+function aiModal(){var c=aiCfg();
+modal('<div class="mh">'+ic('gear')+'<h3>Настройки ИИ</h3><button class="ib" data-a="mclose" aria-label="Закрыть">'+ic('x')+'</button></div>'+
+'<div class="mb"><label class="alb">API-адрес (OpenAI-совместимый)</label><input class="inp" id="ai-base" value="'+esc(c.base)+'" spellcheck="false" autocomplete="off">'+
+'<label class="alb">Модель</label><input class="inp" id="ai-model" value="'+esc(c.model)+'" spellcheck="false" autocomplete="off">'+
+'<label class="alb">Свой ключ (пусто — используется вшитый)</label><input class="inp" id="ai-key" type="password" value="'+esc(S.set.aiKey||'')+'" placeholder="sk-or-v1-…" spellcheck="false" autocomplete="off">'+
+'<div style="font-size:11px;color:var(--dim);margin-top:8px">Ключ хранится только в этом устройстве и уходит напрямую в OpenRouter. Свой ключ создаётся на openrouter.ai → «Keys».</div></div>'+
+'<div class="mf"><button class="btn bgh" data-a="ai-check">'+ic('zap','s')+'Проверить</button><button class="btn bp" data-a="ai-save">'+ic('check','s')+'Сохранить</button></div>','sheet');}
 function aiSaveSilent(){var g=function(id){var e=$(id);return e?e.value:'';};
 var b=g('#ai-base').trim(),k=g('#ai-key').trim(),m=g('#ai-model').trim();
-if(b)S.set.aiBase=b;if(m)S.set.aiModel=m;S.set.aiKey=k;S.set.aiOk=false;save();}
-function vAI(){var c=aiCfg();
-var st=c.key?(S.set.aiOk?'<span class="ai-st ok">'+ic('check','s')+'ключ сохранён и проверен</span>':'<span class="ai-st">'+ic('alert','s')+'ключ сохранён · ещё не проверен</span>'):'<span class="ai-st warn">'+ic('alert','s')+'нужен ключ OpenRouter — он бесплатный</span>';
-var tool=App.aiTool||'sum';var tab=function(id,l,i){return '<button class="chip'+(tool===id?' on':'')+'" data-a="ai-tool" data-t="'+id+'">'+ic(i,'s')+l+'</button>';};
-var opts=CUR.modules.map(function(m){return '<option value="'+m.id+'">М'+m.n+' · '+esc(m.title)+'</option>';}).join('');
-var body='';
-if(tool==='sum')body='<label class="alb">Выберите тему из курса</label><select class="sel" id="ai-mod">'+opts+'</select>'+
-'<button class="btn bp ai-go" style="margin-top:12px" data-a="ai-run" data-t="sum">'+ic('sparkle','s')+'Сделать сводку</button><div id="ai-out"></div>';
-if(tool==='pt')body='<div class="ai-task" id="ai-task">'+(App.aiTask?esc(App.aiTask.txt):'Получите задание — составьте промпт, а коуч оценит его по критериям промпт-инжиниринга и покажет улучшенную версию.')+'</div>'+
-'<textarea class="inp aiq" id="ai-prompt" rows="4" placeholder="Напишите ваш промпт здесь…" spellcheck="false"></textarea>'+
-'<div class="ai-bts"><button class="btn bp s ai-go" data-a="ai-run" data-t="eval">'+ic('zap','s')+'Оценить промпт · +15 XP</button><button class="btn bgh s ai-go" data-a="ai-run" data-t="new-task">'+ic('refresh','s')+'Новое задание</button></div><div id="ai-out"></div>';
-if(tool==='cmp')body='<label class="alb">Понятие А</label><input class="inp" id="ai-a" placeholder="например, RAG" spellcheck="false" autocomplete="off"><label class="alb">Понятие Б</label><input class="inp" id="ai-b" placeholder="например, fine-tuning" spellcheck="false" autocomplete="off">'+
-'<button class="btn bp ai-go" style="margin-top:12px" data-a="ai-run" data-t="cmp">'+ic('layers','s')+'Сравнить</button><div id="ai-out"></div>';
-return '<section class="hero"><div class="card hl"><div class="ey">ИИ-коуч · ваш ключ OpenRouter</div><h1 class="ht">Коуч<span class="l2">Сводки · промпт-тренажёр · сравнения</span></h1>'+
-'<p class="hs">Три инструмента, которые работают на вашем персональном API-ключе: он хранится только в этом устройстве и уходит напрямую в OpenRouter, без промежуточных серверов.</p>'+st+'</div></section>'+
-'<div class="card pad" style="margin-top:14px"><div class="ct">'+ic('layers')+'Настройки коуча</div>'+
-'<label class="alb">API-адрес (OpenAI-совместимый)</label><input class="inp" id="ai-base" value="'+esc(c.base)+'" spellcheck="false" autocomplete="off">'+
-'<label class="alb">Модель</label><input class="inp" id="ai-model" value="'+esc(c.model)+'" spellcheck="false" autocomplete="off">'+
-'<label class="alb">Ключ</label><input class="inp" id="ai-key" type="password" value="'+esc(c.key)+'" placeholder="sk-or-v1-…" spellcheck="false" autocomplete="off">'+
-'<div class="ai-bts"><button class="btn bp s ai-go" data-a="ai-check">'+ic('zap','s')+'Проверить ключ</button><button class="btn bgh s" data-a="ai-save">'+ic('check','s')+'Сохранить</button></div>'+
-'<div style="font-size:11px;color:var(--dim);margin-top:8px">Ключ создаётся на openrouter.ai → «Keys». На free-моделях — около 50 запросов в день.</div></div>'+
-'<div class="card pad" style="margin-top:14px"><div class="ct">'+ic('target')+'Инструменты</div>'+
-'<div class="lsf" style="margin:4px 0 14px">'+tab('sum','Сводка','book')+tab('pt','Промпт-тренажёр','target')+tab('cmp','Сравнение','layers')+'</div>'+body+'</div>'+foot();}
-function mAI(){App.aiTool=App.aiTool||'sum';}
+if(b)S.set.aiBase=b;if(m)S.set.aiModel=m;S.set.aiKey=k;save();}
 /* ══════════ ПАЛИТРА ══════════ */
 var PAL={i:0,items:[]};
 function palItems(){var o=[];
@@ -2472,6 +2515,7 @@ CUR.modules.forEach(function(m){o.push({l:'М'+m.n+' · '+m.title,k:'модул�
 CUR.modules.forEach(function(m){m.topics.forEach(function(t,ti){o.push({l:'Подтема: '+t.title,k:'урок',i:'layers',r:function(){if(topicOpen(m,ti))lsOpen(t.id,0);else toast('warn','Подтема закрыта');}});});});
 CUR.free.forEach(function(f){o.push({l:'Свежее: '+f.title,k:'полка',i:'sparkle',r:function(){lsFresh(f.id);}});});
 TRCH.forEach(function(c){o.push({l:'Тренажёр: '+c.title,k:'практика',i:'target',r:function(){go('#/trainer');setTimeout(function(){trOpen(c.id);},80);}});});
+o.push({l:'ИИ-тренажёр промптов',k:'практика',i:'sparkle',r:function(){go('#/trainer');setTimeout(function(){var el=$('#ai-task');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},90);}});
 o.push({l:'Сертификат курса',k:'действие',i:'trophy',r:function(){certModal('course');}});
 o.push({l:'Переключить тему',k:'действие',i:'moon',r:function(){A.theme();}});
 o.push({l:'Звук вкл/выкл',k:'действие',i:'vol',r:function(){A.sound();}});
@@ -2585,40 +2629,34 @@ S.welcomed=true;save();mclose();syncHead(false);Snd.win();burst(innerWidth/2,inn
 toast('success','Добро пожаловать в НейроКвест','Модуль М1 открыт — начинай с первой карточки');},
 'more':function(){modal('<div class="mh">'+ic('menu')+'<h3>Навигация</h3><button class="ib" data-a="mclose" aria-label="Закрыть">'+ic('x')+'</button></div><div class="mb">'+
 NAV.map(function(n){return '<button class="btn bgh" style="width:100%;justify-content:flex-start;margin-bottom:7px" data-a="go" data-to="'+n.to+'">'+ic(n.i)+n.l+'</button>';}).join('')+'</div>','sheet');},
-'ai-tool':function(e){App.aiTool=e.dataset.t;render();},
-'ai-save':function(){aiSaveSilent();render();toast('info','Настройки коуча сохранены','Ключ: '+(S.set.aiKey?'есть':'не задан'));},
+'ls-fresh':function(){lsClose(true);go('#/fresh');},
+'ai-set':function(){aiModal();},
+'ai-save':function(){aiSaveSilent();mclose();render();toast('info','Настройки ИИ сохранены','Ключ: '+(S.set.aiKey?'свой':'вшитый'));},
 'ai-check':function(){aiSaveSilent();var c=aiCfg();
-if(!c.key){toast('warn','Введите ключ','sk-or-v1-… из openrouter.ai → Keys');return;}
 aiBusy(true);
 fetch(c.base+'/auth/key',{headers:{'Authorization':'Bearer '+c.key}}).then(function(r){return r.json().then(function(j){return {st:r.status,j:j};});})
 .then(function(x){aiBusy(false);
-if(x.st>=400){S.set.aiOk=false;save();render();toast('error','Ключ отклонён',aiErr(x.j).slice(0,90));return;}
-var d=(x.j&&x.j.data)||{},fr=d.free_model_daily_requests||{};S.set.aiOk=true;save();render();Snd.win();
+if(x.st>=400){S.set.aiOk=false;save();toast('error','Ключ отклонён',aiErr(x.j).slice(0,90));return;}
+var d=(x.j&&x.j.data)||{},fr=d.free_model_daily_requests||{};S.set.aiOk=true;save();mclose();render();Snd.win();
 toast('success','Ключ работает!','Модель: '+c.model+(fr.limit!=null?' · free-запросов сегодня: '+(fr.used||0)+' из '+fr.limit:''));})
 .catch(function(){aiBusy(false);toast('warn','Не удалось проверить','Сеть недоступна или адрес API не OpenRouter');});},
-'ai-run':function(e){var t=e.dataset.t,SYST='Ты — методист игрового курса «НейроКвест» про нейросети. Отвечай по-русски, живо, конкретно, без воды.';
-if(t==='sum'){var m=modById(($('#ai-mod')||{}).value)||CUR.modules[0];
-aiChat([{role:'system',content:SYST},{role:'user',content:'Сделай сводку темы «М'+m.n+'. '+m.title+'» для новичка: ровно 5 пунктов, в каждом 1-2 предложения по существу. Без вступления и заключения.'}],function(err,txt){if(err){aiFail(err);return;}aiOut(aiFmt(txt));toast('success','Сводка готова','М'+m.n+' · '+m.title);});return;}
+'ai-run':function(e){var t=e.dataset.t;
 if(t==='new-task'){var seed=AISEEDS[Math.floor(Math.random()*AISEEDS.length)];
-aiChat([{role:'system',content:SYST},{role:'user',content:'Выдай ОДНО задание на составление промпта для ИИ. Цель задания: получить от ИИ '+seed+'. Напиши 2-3 предложения самого задания, без пояснений и без готового ответа.'}],function(err,txt){if(err){aiFail(err);return;}
+aiChat([{role:'system',content:'Ты — тренажёр промптов курса «НейроКвест». Отвечай только на русском языке.'},{role:'user',content:'Выдай ОДНО короткое задание на составление промпта для ИИ (2-3 предложения). Цель задания: получить от ИИ '+seed+'. Только само задание, без пояснений и без готового ответа.'}],function(err,txt){if(err){aiFail(err);return;}
 App.aiTask={txt:txt.trim(),seed:seed,rewarded:false};var el=$('#ai-task');if(el)el.textContent=txt.trim();
-aiOut('');var p=$('#ai-prompt');if(p)p.value='';toast('info','Задание получено','Напишите промпт и нажмите «Оценить»');});return;}
+aiOut('');var p=$('#ai-prompt');if(p)p.value='';toast('info','Задание получено','Напиши промпт и нажми «Оценить»');});return;}
 if(t==='eval'){var tk=App.aiTask,pv=(($('#ai-prompt')||{}).value||'').trim();
-if(!tk){toast('warn','Сначала получите задание','Нажмите «Новое задание»');return;}
-if(pv.length<10){toast('warn','Промпт слишком короткий','Опишите задачу хотя бы в одном предложении');return;}
-aiChat([{role:'system',content:'Ты — эксперт по промпт-инжинирингу. Строгий формат ответа: первая строка «ОЦЕНКА: N/10», затем строки «Плюсы:», «Минусы:», «Улучшенный пример:» с переписанным промптом.'},{role:'user',content:'Задание: '+tk.txt+'\n\nПромпт ученика: '+pv}],function(err,txt){if(err){aiFail(err);return;}
-aiOut(aiFmt(txt));var n=(txt.match(/ОЦЕНКА:\s*(\d{1,2})/i)||[])[1];
-if(n&&+n>=7&&!tk.rewarded){tk.rewarded=true;S.xp+=15;S.diary.unshift({d:iso(),t:'ИИ-тренажёр: промпт оценён '+n+'/10',xp:15,kind:'free'});save();syncHead(true);Snd.win();burst(innerWidth/2,innerHeight*.3,70);toast('success','+15 XP','Промпт оценён на '+n+'/10');}
-else if(n){toast('info','Оценка '+n+'/10','Улучшите промпт по советам — полная версия принесёт XP');}
+if(!tk){toast('warn','Сначала получи задание','Нажми «Получить задание»');return;}
+if(pv.length<10){toast('warn','Промпт слишком короткий','Опиши задачу хотя бы в одном предложении');return;}
+aiChat([{role:'system',content:'Ты — эксперт по промпт-инжинирингу. Строгий формат ответа, только на русском языке, без markdown:\nОЦЕНКА: N/10\nПЛЮС: <сильная сторона — одно предложение>\nМИНУС: <что упущено — одно предложение>\nСОВЕТ: <главное улучшение — одно предложение>\nПРИМЕР: <улучшенный промпт целиком>'},{role:'user',content:'Задание: '+tk.txt+'\n\nПромпт ученика: '+pv}],function(err,txt){if(err){aiFail(err);return;}
+var o=aiParse(txt);
+if(o.score==null&&!o.plus.length&&!o.ex){aiOut(aiFmt(txt));toast('success','Разбор готов');return;}
+App.aiEx=o.ex||'';aiOut(aiRes(o));
+if(o.score!=null&&o.score>=7&&!tk.rewarded){tk.rewarded=true;addXP(15,'ИИ-тренажёр: промпт оценён '+o.score+'/10');Snd.win();burst(innerWidth/2,innerHeight*.3,70);toast('success','+15 XP','Промпт оценён на '+o.score+'/10');}
+else if(o.score!=null&&o.score<7){toast('info','Оценка '+o.score+'/10','Улучши промпт по советам — полная версия принесёт XP');}
 else{toast('success','Разбор готов');}});return;}
-if(t==='cmp'){var a=($('#ai-a')||{}).value||'',b2=($('#ai-b')||{}).value||'';
-if(!a.trim()||!b2.trim()){toast('warn','Введите оба понятия','Например: RAG и fine-tuning');return;}
-aiChat([{role:'system',content:SYST},{role:'user',content:'Сравните «'+a.trim()+'» и «'+b2.trim()+'» для новичка в нейросетях. Выведи ровно 5 строк формата «аспект | '+a.trim()+' | '+b2.trim()+'», без markdown-таблицы и без вступления.'}],function(err,txt){if(err){aiFail(err);return;}
-var rows=txt.split(/\n+/).map(function(l){return l.split('|').map(function(s){return s.trim();});}).filter(function(r){return r.length>=3&&r[0]&&r[0].length<60;}).slice(0,6);
-aiOut('<div class="ai-out"><div class="scrl"><table><thead><tr><th>Аспект</th><th>'+esc(a.trim())+'</th><th>'+esc(b2.trim())+'</th></tr></thead><tbody>'+
-(rows.length>=3?rows.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>';}).join(''):'<tr><td colspan="3">'+esc(txt)+'</td></tr>')+'</tbody></table></div></div>');
-toast('success','Сравнение готово');});return;}
-}
+},
+'copy-ai':function(){if(App.aiEx)copyTx(App.aiEx,'Промпт скопирован','Вставь в любой ИИ-чат');}
 };
 document.addEventListener('click',function(e){var el=e.target.closest?e.target.closest('[data-a]'):null;if(!el)return;
 var f=A[el.dataset.a];if(f){if(['go','ls-open','tr-submit','micro-pick','ft-pick'].indexOf(el.dataset.a)<0)Snd.click();
