@@ -581,6 +581,20 @@ html[data-vt="back"]::view-transition-new(root){animation:vtNB .26s var(--e) bot
 .rvr.no .ic{color:var(--am)}
 .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.045),transparent 22%)}
 html[data-theme=light] .card::after{background:linear-gradient(180deg,rgba(255,255,255,.5),transparent 26%)}
+.alb{display:block;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--dim);margin:12px 0 5px}
+.ai-st{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;padding:7px 12px;border-radius:99px;border:1px solid var(--bd);background:var(--sf2);color:var(--mut);margin-top:4px}
+.ai-st.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.ai-st.warn{color:var(--am);border-color:color-mix(in srgb,var(--am) 35%,transparent)}
+.ai-out{margin-top:12px;padding:14px;border:1px solid var(--bd);border-radius:var(--rl);background:var(--sf2);font-size:13.5px;line-height:1.55;color:var(--ink);max-height:340px;overflow:auto}
+.ail{padding-left:16px;position:relative;margin:7px 0}
+.ail:before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--vio2)}
+.aip{margin:7px 0}
+.aiq{width:100%;min-height:96px;resize:vertical;font:inherit;line-height:1.45}
+.ai-task{padding:13px 14px;border:1px dashed var(--bd2);border-radius:var(--rl);background:color-mix(in srgb,var(--vio2) 8%,transparent);font-size:13.5px;line-height:1.5;color:var(--ink);margin-bottom:10px}
+.ai-bts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ai-out table{width:100%;border-collapse:collapse;font-size:12.5px}
+.ai-out td,.ai-out th{border:1px solid var(--bd);padding:7px 9px;text-align:left;vertical-align:top}
+.ai-out th{background:color-mix(in srgb,var(--vio2) 14%,transparent);font-weight:800}
 </style>
 </head>
 <body class="lock">
@@ -1645,7 +1659,7 @@ else TG.HapticFeedback.impactOccurred(k||'light');}catch(e){}}
 function syncLock(){var mr=$('#mr'),pr=$('#pr');document.body.classList.toggle('lock',!!(LS.open||(mr&&mr.classList.contains('open'))||(pr&&pr.classList.contains('open'))));}
 function fresh(keep){var b={v:2,user:{name:tgName(),hue:265,joined:iso()},xp:0,streak:{count:0,last:''},
 cards:{},micro:{},topics:{},modules:{},retry:{},diary:[],freeRead:{},freeSeen:{},bm:{},ach:{},rev:{n:0,ok:0},
-set:{theme:'dark',sound:true,motion:true,font:15,hap:true,goal:6},stat:{time:0},welcomed:false,certs:[]};
+set:{theme:'dark',sound:true,motion:true,font:15,hap:true,goal:6,aiBase:'https://openrouter.ai/api/v1',aiKey:'',aiModel:'nvidia/nemotron-3.5-lightning:free',aiOk:false},stat:{time:0},welcomed:false,certs:[]};
 if(keep){b.user=keep.user;b.set=keep.set;b.welcomed=true;}return b;}
 /* демо-данные удалены: первый запуск всегда чистый */
 function load(){try{var r=localStorage.getItem(KEY);if(r){var p=JSON.parse(r);if(p&&p.v===2&&p.user&&p.set){var b=fresh();for(var k in b)if(!Object.prototype.hasOwnProperty.call(p,k))p[k]=b[k];p.user=Object.assign(b.user,p.user);p.set=Object.assign(b.set,p.set);return p;}}}catch(e){}return fresh();}
@@ -1822,7 +1836,7 @@ var pts=vals.map(function(v,i){return pt(i,R*cl(v,0,100)/100).map(function(x){re
 var dots=vals.map(function(v,i){var p=pt(i,R*cl(v,0,100)/100);return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.2" fill="'+MHUES[i]+'"/>';}).join('');
 return '<svg class="radar" width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" data-t="'+esc(JSON.stringify(vals))+'" data-r="'+R+'" data-c="'+c+'" data-n="'+n+'">'+rings+ax+'<polygon class="rp" points="'+pts+'" fill="rgba(124,92,255,.24)" stroke="url(#gd)" stroke-width="2"/><g>'+dots+'</g>'+lb+'</svg>';}
 /* ══════════ НАВИГАЦИЯ ══════════ */
-var NAV=[{to:'#/home',l:'Главная',i:'home'},{to:'#/course',l:'Курс',i:'book'},{to:'#/fresh',l:'Свежее',i:'sparkle',dot:true},{to:'#/trainer',l:'Тренажёр',i:'target'},{to:'#/profile',l:'Профиль',i:'user'}];
+var NAV=[{to:'#/home',l:'Главная',i:'home'},{to:'#/course',l:'Курс',i:'book'},{to:'#/fresh',l:'Свежее',i:'sparkle',dot:true},{to:'#/trainer',l:'Тренажёр',i:'target'},{to:'#/ai',l:'Коуч',i:'sparkle'},{to:'#/profile',l:'Профиль',i:'user'}];
 function renderNav(){$('#nls').innerHTML=NAV.map(function(n){return '<a class="nl" href="'+n.to+'" data-nav="'+n.to+'">'+ic(n.i,'s')+'<span>'+n.l+'</span>'+(n.dot&&hasFresh()?'<i class="dot"></i>':'')+'</a>';}).join('');
 $('#tbar').innerHTML=NAV.map(function(n){return '<a class="tb" href="'+n.to+'" data-nav="'+n.to+'">'+ic(n.i)+n.l+(n.dot&&hasFresh()?'<i class="dot"></i>':'')+'</a>';}).join('');}
 function hasFresh(){return CUR.free.some(function(f){return !S.freeSeen[f.id];});}
@@ -1847,7 +1861,7 @@ document.documentElement.classList.toggle('rm',!S.set.motion);}
 /* ══════════ РОУТЕР ══════════ */
 var App={cl:[],tr:null};
 function cleanup(){App.cl.forEach(function(f){try{f();}catch(e){}});App.cl=[];mclose();palClose();}
-var HASH='#/home',DEPTH={home:0,course:1,module:2,fresh:1,trainer:1,profile:1};
+var HASH='#/home',DEPTH={home:0,course:1,module:2,fresh:1,trainer:1,profile:1,ai:1};
 function curHash(){return HASH;}
 function route(){return curHash().replace(/^#\/?/,'')||'home';}
 function vtSet(h){try{var a=h.replace(/^#\/?/,'').split('/')[0],b=route().split('/')[0];
@@ -1862,10 +1876,10 @@ vtSet(h);HASH=h;
 try{location.hash=h;return;}catch(e){}
 vtRender();}
 function render(){cleanup();syncLock();var r=route(),p=r.split('/'),pg=p[0],ar=p[1],app=$('#app');
-var V={home:vHome,course:vCourse,module:vModule,fresh:vFresh,trainer:vTrainer,profile:vProfile};
+var V={home:vHome,course:vCourse,module:vModule,fresh:vFresh,trainer:vTrainer,profile:vProfile,ai:vAI};
 try{app.innerHTML=(V[pg]||vHome)(ar);}catch(e){app.innerHTML='<div class="empty">'+ic('alert')+'<b>Раздел не открылся</b><span>'+esc(e.message)+'</span><button class="btn bp s" data-a="go" data-to="#/home">На главную</button></div>';}
 if(!App.vt){app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');}
-if(pg==='home')mHome();if(pg==='trainer')mTrainer();
+if(pg==='home')mHome();if(pg==='trainer')mTrainer();if(pg==='ai')mAI();
 syncNav(r);syncHead(false);scrollTo(0,0);scanRev();
 $$('[data-count]').forEach(function(e){countUp(e,+e.dataset.count,900,e.dataset.pct?function(v){return v+'%';}:fmt);});}
 addEventListener('hashchange',function(){try{HASH=location.hash||HASH;}catch(e){}if(LS.open)lsClose(true);Snd.tap();vtRender();});
@@ -2396,6 +2410,60 @@ return '<div class="card pad rev" style="margin-top:15px"><div class="ct">'+ic('
 '<div class="card pad rev" style="border-color:color-mix(in srgb,var(--dg) 30%,var(--bd))"><div class="ct" style="color:var(--dg)">'+ic('alert')+'Сброс</div>'+
 '<p style="font-size:12.5px;color:var(--mut);margin-bottom:12px">Удалит прогресс карточек, тестов, сертификаты и XP. Имя и настройки сохранятся.</p>'+
 '<button class="btn bd s" data-a="reset-ask">'+ic('trash','s')+'Сбросить прогресс</button></div></div>'+foot();}
+/* ══════════ ИИ-КОУЧ (OpenRouter, ключ пользователя) ══════════ */
+var AID='nvidia/nemotron-3.5-lightning:free';
+function aiCfg(){return {base:(S.set.aiBase||'https://openrouter.ai/api/v1').replace(/\/+$/,''),key:(S.set.aiKey||'').trim(),model:(S.set.aiModel||AID).trim()||AID};}
+function aiErr(j){var e=(j&&j.error)||{};var m=(typeof e.message==='string'?e.message:'');var raw=(e.metadata&&e.metadata.raw)||'';var s=m+' '+raw;
+if(/not available in your region|permission_denied|not available/i.test(s))return 'Модель недоступна в вашем регионе — смените модель в настройках коуча';
+if(/429|rate|quota/i.test(s))return 'Лимит запросов исчерпан — подождите или смените модель';
+if(/401|invalid|unauthor|auth/i.test(s))return 'Ключ отклонён — проверьте его в настройках коуча';
+return (m||'Ошибка запроса к ИИ').slice(0,170);}
+function aiBusy(on){$$('.ai-go').forEach(function(b){if(on){b.disabled=true;b.dataset.oh=b.innerHTML;b.innerHTML=ic('refresh','s')+'Думаю…';}else{b.disabled=false;if(b.dataset.oh){b.innerHTML=b.dataset.oh;delete b.dataset.oh;}}});}
+function aiChat(msgs,cb){var c=aiCfg();
+if(!c.key){cb('Ключ не задан — введите его в настройках коуча выше');return;}
+aiBusy(true);
+fetch(c.base+'/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+c.key,'Content-Type':'application/json','HTTP-Referer':(location.origin||'https://t.me'),'X-Title':'NeuroQuest Mini App'},body:JSON.stringify({model:c.model,messages:msgs,max_tokens:1600})})
+.then(function(r){return r.json().then(function(j){return {st:r.status,j:j};});})
+.then(function(x){aiBusy(false);
+var m=(x.j&&x.j.choices&&x.j.choices[0]&&x.j.choices[0].message)||{};var t=(m.content||m.reasoning||'').trim();
+if(x.st>=400||!t){cb(aiErr(x.j));return;}
+if(!S.set.aiOk){S.set.aiOk=true;save();}
+cb(null,t);})
+.catch(function(){aiBusy(false);cb('Сеть недоступна — проверьте подключение');});}
+function aiOut(h){var b=$('#ai-out');if(b)b.innerHTML=h;}
+function aiFail(e){aiOut('<div class="empty" style="text-align:left;align-items:flex-start">'+ic('alert')+'<b>Запрос не удался</b><span>'+esc(e)+'</span></div>');toast('error','ИИ не ответил',e.slice(0,80));}
+function aiFmt(t){var h=esc(t).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/^###?\s*(.+)$/gm,'<b>$1</b>');
+return '<div class="ai-out">'+h.split(/\n+/).map(function(l){l=l.trim();if(!l)return '';
+if(/^[-•*]\s+/.test(l))return '<div class="ail">'+l.replace(/^[-•*]\s+/,'')+'</div>';
+if(/^\d+[.)]\s+/.test(l))return '<div class="ail">'+l+'</div>';
+return '<div class="aip">'+l+'</div>';}).join('')+'</div>';}
+var AISEEDS=['письмо клиенту с извинением за задержку','пост для соцсетей о новом продукте','план урока по теме «Нейронные сети»','описание товара для маркетплейса','объяснение работы ChatGPT для ребёнка','список идей для видео о ИИ'];
+function aiSaveSilent(){var g=function(id){var e=$(id);return e?e.value:'';};
+var b=g('#ai-base').trim(),k=g('#ai-key').trim(),m=g('#ai-model').trim();
+if(b)S.set.aiBase=b;if(m)S.set.aiModel=m;S.set.aiKey=k;S.set.aiOk=false;save();}
+function vAI(){var c=aiCfg();
+var st=c.key?(S.set.aiOk?'<span class="ai-st ok">'+ic('check','s')+'ключ сохранён и проверен</span>':'<span class="ai-st">'+ic('alert','s')+'ключ сохранён · ещё не проверен</span>'):'<span class="ai-st warn">'+ic('alert','s')+'нужен ключ OpenRouter — он бесплатный</span>';
+var tool=App.aiTool||'sum';var tab=function(id,l,i){return '<button class="chip'+(tool===id?' on':'')+'" data-a="ai-tool" data-t="'+id+'">'+ic(i,'s')+l+'</button>';};
+var opts=CUR.modules.map(function(m){return '<option value="'+m.id+'">М'+m.n+' · '+esc(m.title)+'</option>';}).join('');
+var body='';
+if(tool==='sum')body='<label class="alb">Выберите тему из курса</label><select class="sel" id="ai-mod">'+opts+'</select>'+
+'<button class="btn bp ai-go" style="margin-top:12px" data-a="ai-run" data-t="sum">'+ic('sparkle','s')+'Сделать сводку</button><div id="ai-out"></div>';
+if(tool==='pt')body='<div class="ai-task" id="ai-task">'+(App.aiTask?esc(App.aiTask.txt):'Получите задание — составьте промпт, а коуч оценит его по критериям промпт-инжиниринга и покажет улучшенную версию.')+'</div>'+
+'<textarea class="inp aiq" id="ai-prompt" rows="4" placeholder="Напишите ваш промпт здесь…" spellcheck="false"></textarea>'+
+'<div class="ai-bts"><button class="btn bp s ai-go" data-a="ai-run" data-t="eval">'+ic('zap','s')+'Оценить промпт · +15 XP</button><button class="btn bgh s ai-go" data-a="ai-run" data-t="new-task">'+ic('refresh','s')+'Новое задание</button></div><div id="ai-out"></div>';
+if(tool==='cmp')body='<label class="alb">Понятие А</label><input class="inp" id="ai-a" placeholder="например, RAG" spellcheck="false" autocomplete="off"><label class="alb">Понятие Б</label><input class="inp" id="ai-b" placeholder="например, fine-tuning" spellcheck="false" autocomplete="off">'+
+'<button class="btn bp ai-go" style="margin-top:12px" data-a="ai-run" data-t="cmp">'+ic('layers','s')+'Сравнить</button><div id="ai-out"></div>';
+return '<section class="hero"><div class="card hl"><div class="ey">ИИ-коуч · ваш ключ OpenRouter</div><h1 class="ht">Коуч<span class="l2">Сводки · промпт-тренажёр · сравнения</span></h1>'+
+'<p class="hs">Три инструмента, которые работают на вашем персональном API-ключе: он хранится только в этом устройстве и уходит напрямую в OpenRouter, без промежуточных серверов.</p>'+st+'</div></section>'+
+'<div class="card pad" style="margin-top:14px"><div class="ct">'+ic('layers')+'Настройки коуча</div>'+
+'<label class="alb">API-адрес (OpenAI-совместимый)</label><input class="inp" id="ai-base" value="'+esc(c.base)+'" spellcheck="false" autocomplete="off">'+
+'<label class="alb">Модель</label><input class="inp" id="ai-model" value="'+esc(c.model)+'" spellcheck="false" autocomplete="off">'+
+'<label class="alb">Ключ</label><input class="inp" id="ai-key" type="password" value="'+esc(c.key)+'" placeholder="sk-or-v1-…" spellcheck="false" autocomplete="off">'+
+'<div class="ai-bts"><button class="btn bp s ai-go" data-a="ai-check">'+ic('zap','s')+'Проверить ключ</button><button class="btn bgh s" data-a="ai-save">'+ic('check','s')+'Сохранить</button></div>'+
+'<div style="font-size:11px;color:var(--dim);margin-top:8px">Ключ создаётся на openrouter.ai → «Keys». На free-моделях — около 50 запросов в день.</div></div>'+
+'<div class="card pad" style="margin-top:14px"><div class="ct">'+ic('target')+'Инструменты</div>'+
+'<div class="lsf" style="margin:4px 0 14px">'+tab('sum','Сводка','book')+tab('pt','Промпт-тренажёр','target')+tab('cmp','Сравнение','layers')+'</div>'+body+'</div>'+foot();}
+function mAI(){App.aiTool=App.aiTool||'sum';}
 /* ══════════ ПАЛИТРА ══════════ */
 var PAL={i:0,items:[]};
 function palItems(){var o=[];
@@ -2516,7 +2584,41 @@ var a=$('#pava');if(a)a.style.background=hueBg(S.user.hue);Snd.soft();},
 S.welcomed=true;save();mclose();syncHead(false);Snd.win();burst(innerWidth/2,innerHeight*.34,110);
 toast('success','Добро пожаловать в НейроКвест','Модуль М1 открыт — начинай с первой карточки');},
 'more':function(){modal('<div class="mh">'+ic('menu')+'<h3>Навигация</h3><button class="ib" data-a="mclose" aria-label="Закрыть">'+ic('x')+'</button></div><div class="mb">'+
-NAV.map(function(n){return '<button class="btn bgh" style="width:100%;justify-content:flex-start;margin-bottom:7px" data-a="go" data-to="'+n.to+'">'+ic(n.i)+n.l+'</button>';}).join('')+'</div>','sheet');}
+NAV.map(function(n){return '<button class="btn bgh" style="width:100%;justify-content:flex-start;margin-bottom:7px" data-a="go" data-to="'+n.to+'">'+ic(n.i)+n.l+'</button>';}).join('')+'</div>','sheet');},
+'ai-tool':function(e){App.aiTool=e.dataset.t;render();},
+'ai-save':function(){aiSaveSilent();render();toast('info','Настройки коуча сохранены','Ключ: '+(S.set.aiKey?'есть':'не задан'));},
+'ai-check':function(){aiSaveSilent();var c=aiCfg();
+if(!c.key){toast('warn','Введите ключ','sk-or-v1-… из openrouter.ai → Keys');return;}
+aiBusy(true);
+fetch(c.base+'/auth/key',{headers:{'Authorization':'Bearer '+c.key}}).then(function(r){return r.json().then(function(j){return {st:r.status,j:j};});})
+.then(function(x){aiBusy(false);
+if(x.st>=400){S.set.aiOk=false;save();render();toast('error','Ключ отклонён',aiErr(x.j).slice(0,90));return;}
+var d=(x.j&&x.j.data)||{},fr=d.free_model_daily_requests||{};S.set.aiOk=true;save();render();Snd.win();
+toast('success','Ключ работает!','Модель: '+c.model+(fr.limit!=null?' · free-запросов сегодня: '+(fr.used||0)+' из '+fr.limit:''));})
+.catch(function(){aiBusy(false);toast('warn','Не удалось проверить','Сеть недоступна или адрес API не OpenRouter');});},
+'ai-run':function(e){var t=e.dataset.t,SYST='Ты — методист игрового курса «НейроКвест» про нейросети. Отвечай по-русски, живо, конкретно, без воды.';
+if(t==='sum'){var m=modById(($('#ai-mod')||{}).value)||CUR.modules[0];
+aiChat([{role:'system',content:SYST},{role:'user',content:'Сделай сводку темы «М'+m.n+'. '+m.title+'» для новичка: ровно 5 пунктов, в каждом 1-2 предложения по существу. Без вступления и заключения.'}],function(err,txt){if(err){aiFail(err);return;}aiOut(aiFmt(txt));toast('success','Сводка готова','М'+m.n+' · '+m.title);});return;}
+if(t==='new-task'){var seed=AISEEDS[Math.floor(Math.random()*AISEEDS.length)];
+aiChat([{role:'system',content:SYST},{role:'user',content:'Выдай ОДНО задание на составление промпта для ИИ. Цель задания: получить от ИИ '+seed+'. Напиши 2-3 предложения самого задания, без пояснений и без готового ответа.'}],function(err,txt){if(err){aiFail(err);return;}
+App.aiTask={txt:txt.trim(),seed:seed,rewarded:false};var el=$('#ai-task');if(el)el.textContent=txt.trim();
+aiOut('');var p=$('#ai-prompt');if(p)p.value='';toast('info','Задание получено','Напишите промпт и нажмите «Оценить»');});return;}
+if(t==='eval'){var tk=App.aiTask,pv=(($('#ai-prompt')||{}).value||'').trim();
+if(!tk){toast('warn','Сначала получите задание','Нажмите «Новое задание»');return;}
+if(pv.length<10){toast('warn','Промпт слишком короткий','Опишите задачу хотя бы в одном предложении');return;}
+aiChat([{role:'system',content:'Ты — эксперт по промпт-инжинирингу. Строгий формат ответа: первая строка «ОЦЕНКА: N/10», затем строки «Плюсы:», «Минусы:», «Улучшенный пример:» с переписанным промптом.'},{role:'user',content:'Задание: '+tk.txt+'\n\nПромпт ученика: '+pv}],function(err,txt){if(err){aiFail(err);return;}
+aiOut(aiFmt(txt));var n=(txt.match(/ОЦЕНКА:\s*(\d{1,2})/i)||[])[1];
+if(n&&+n>=7&&!tk.rewarded){tk.rewarded=true;S.xp+=15;S.diary.unshift({d:iso(),t:'ИИ-тренажёр: промпт оценён '+n+'/10',xp:15,kind:'free'});save();syncHead(true);Snd.win();burst(innerWidth/2,innerHeight*.3,70);toast('success','+15 XP','Промпт оценён на '+n+'/10');}
+else if(n){toast('info','Оценка '+n+'/10','Улучшите промпт по советам — полная версия принесёт XP');}
+else{toast('success','Разбор готов');}});return;}
+if(t==='cmp'){var a=($('#ai-a')||{}).value||'',b2=($('#ai-b')||{}).value||'';
+if(!a.trim()||!b2.trim()){toast('warn','Введите оба понятия','Например: RAG и fine-tuning');return;}
+aiChat([{role:'system',content:SYST},{role:'user',content:'Сравните «'+a.trim()+'» и «'+b2.trim()+'» для новичка в нейросетях. Выведи ровно 5 строк формата «аспект | '+a.trim()+' | '+b2.trim()+'», без markdown-таблицы и без вступления.'}],function(err,txt){if(err){aiFail(err);return;}
+var rows=txt.split(/\n+/).map(function(l){return l.split('|').map(function(s){return s.trim();});}).filter(function(r){return r.length>=3&&r[0]&&r[0].length<60;}).slice(0,6);
+aiOut('<div class="ai-out"><div class="scrl"><table><thead><tr><th>Аспект</th><th>'+esc(a.trim())+'</th><th>'+esc(b2.trim())+'</th></tr></thead><tbody>'+
+(rows.length>=3?rows.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>';}).join(''):'<tr><td colspan="3">'+esc(txt)+'</td></tr>')+'</tbody></table></div></div>');
+toast('success','Сравнение готово');});return;}
+}
 };
 document.addEventListener('click',function(e){var el=e.target.closest?e.target.closest('[data-a]'):null;if(!el)return;
 var f=A[el.dataset.a];if(f){if(['go','ls-open','tr-submit','micro-pick','ft-pick'].indexOf(el.dataset.a)<0)Snd.click();
