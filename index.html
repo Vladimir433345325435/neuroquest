@@ -633,8 +633,8 @@ html[data-theme=light] .card::after{background:linear-gradient(180deg,rgba(255,2
 .fc{animation:none}
 .fimg{width:38px;height:38px;border-radius:12px;overflow:hidden;flex:none;position:relative;background:var(--sf2)}
 .fimg img{width:100%;height:100%;object-fit:cover;display:block}
-.cimg{margin:2px 0 12px;border-radius:var(--rl);overflow:hidden;border:1px solid var(--bd)}
-.cimg img{display:block;width:100%;height:150px;object-fit:cover}
+.think{margin:2px 0 12px;padding:11px 13px;border-radius:14px;border:1px solid color-mix(in srgb,var(--cy) 30%,transparent);background:color-mix(in srgb,var(--cy) 7%,transparent);font-size:13.5px;line-height:1.55;color:var(--mut)}
+.think b{color:var(--cy)}
 .chk{margin:4px 0 10px;padding:11px 13px;border-radius:14px;border:1px dashed var(--bd2);background:color-mix(in srgb,var(--vio) 7%,transparent);font-size:13.5px;line-height:1.55;color:var(--mut)}
 .chk b{color:var(--vio2)}
 .mcov{margin-top:12px;border-radius:var(--rl);overflow:hidden;border:1px solid var(--bd)}
@@ -845,7 +845,7 @@ return{total:tot,rows:rows,pen:pen,stars:tot>=90?3:(tot>=ch.pass+10?2:(tot>=ch.p
 var META={curriculumVersion:'2.0',releaseDate:'2026-12-11',
 xp:{card:10,micro:5,topic:20,module:100},freeXpFactor:.5,passScore:8,finalCount:10,microMax:10,
 cardsPerTopic:6,topicsPerModule:5,retryHours:2,freeTtlDays:30,
-bodyMin:80,bodyMax:260,footMax:25,remMax:15,titleMax:60};
+bodyMin:80,bodyMax:380,footMax:25,remMax:15,titleMax:60};
 /* ══════════ ДАННЫЕ: 11 МОДУЛЕЙ ══════════
    card = "заголовок^тезис^визуал^сноска"
    визуал: D|термин|опр · R|правило · T|кол;..//строка;.. · S|блок>блок · P|до@@после
@@ -1571,24 +1571,40 @@ var LEAD=[
 ['Аналогия: ','представь группу людей, где каждый выполняет простое действие, а вместе они решают сложную задачу. Модель устроена так же — из простых шагов складывается результат, похожий на мышление.'],
 ['Частый вопрос: ','«а когда это не сработает?» — когда пропущен шаг или данные не те. Заметить сбой важнее, чем заучить порядок действий: проверь себя вопросом ниже.'],
 ['Глубже в механику: ','у правила есть границы применимости. Сначала прогони очевидный случай, потом крайний — разница между ними покажет, где начинается зона риска.'],
-['Мастер-подход: ','специалисты проговаривают проверку вслух перед тем, как отправить результат. Одно такое проговаривание экономит минуты правок и держит работу честной.']];
+['Мастер-подход: ','специалисты проговаривают проверку вслух перед тем, как отправить результат. Одно такое проговаривание экономит минуты правок и держит работу честной.'],
+['Откуда это взялось: ','идея выросла из реальных задач инженеров, а не из учебника. Пока механизм кажется абстракцией — попробуй объяснить его своими словами в двух предложениях: где запнулся, там и пробел.'],
+['Ошибка, которая дорога: ','применить идею не к тому месту задачи. Ошибка не в знании, а в прицеле: перед использованием назови вслух, к какому шагу своей задачи она прикладывается.'],
+['Что увидит эксперт: ','то же самое, что и ты, но с тремя контрольными точками. Он проверяет не результат, а места, где результат обычно ломается. Начни отмечать такие места у себя — это и есть рост с новичка до уверенного пользователя.'],
+['Один эксперимент: ','сделай две версии одного запроса: с этой идеей и без неё. Разница ответов — доказательство сильнее любого объяснения. Запиши разницу в одну строку: это твоя личная база фактов.'],
+['Мост дальше: ','следующая карточка опирается на эту. Если всё ясно — двигайся; если осталось чувство недопонимания — перечитай визуализацию ещё раз, оно уйдёт на практике.'],
+['Если коротко: ','одна идея, одно действие. Не пытайся забрать из карточки всё — выбери одно применение на сегодня и выполни его. Остальное доедет на повторении.']];
+function deepProse(v){
+if(v.t==='D')return 'Если раскрыть определение шире: термин родился в рабочем языке инженеров, а не в учебнике — сначала точное значение, потом метафоры. Когда слышишь «'+v.term+'» в разговоре, уточняй, какой смысл вложен: половина споров о нейросетях — спор о словах.';
+if(v.t==='R')return 'Правило теряет силу, если превратить его в лозунг. Разбери его на два вопроса: что именно я делаю иначе, когда следую ему, и что сигнализирует, что я его проигнорировал. Нет конкретных ответов — правило ещё не присвоено, вернись к визуализации и проговори пример вслух.';
+if(v.t==='T')return 'Таблица — не картинка, а инструмент. Выбери строку, ближайшую к твоей ситуации, и прочитай её дважды: по горизонтали увидишь разницу подходов, по вертикали — устойчивую закономерность. Такая двойная проверка отличает осознанный выбор от угадывания.';
+if(v.t==='S')return 'Цепочка — карта маршрута. Отметь две точки: где результат ещё правится дёшево и где ошибка становится дорогой. Сбой, найденный рано, стоит минуты; найденный поздно — часы. Прогони цепочку по шагам на задаче из своей недели.';
+return 'Пара «до/после» устроена хитрее, чем кажется: разница не в стиле, а в решениях. Найди три места, где вторая версия решила иначе, и назови каждое вслух. Можешь перечислить решения — значит, воспроизведёшь приём на своей задаче.';}
 function expandBody(c,ci,topic){
 var lead=LEAD[(ci*3+topic.d)%LEAD.length];
-var p1=words(c.b),p2=visProse(c.v),p3=lead[0]+lead[1];
-var arr=[p1,p2,p3],total=wc(arr.join(' ').replace(/<[^>]+>/g,''));
+var p1=words(c.b),p2=visProse(c.v),p3=lead[0]+lead[1],p4=deepProse(c.v);
+var arr=[p1,p2,p3,p4],total=wc(arr.join(' ').replace(/<[^>]+>/g,''));
 if(total<META.bodyMin){arr[2]=p3+' '+topic.title+' — та тема, где это правило проверяется на практике чаще всего: держи её в фокусе до конца подтемы.';total=wc(arr.join(' ').replace(/<[^>]+>/g,''));}
-if(total>META.bodyMax){arr[2]=trimWords(p3.replace(/<[^>]+>/g,''),META.bodyMax-wc((p1+' '+p2).replace(/<[^>]+>/g,'')));total=wc(arr.join(' ').replace(/<[^>]+>/g,''));}
-var mid=topic.id.slice(0,2);
-if(IMGS2[mid])arr.push('<div class="cimg"><img src="'+IMGS2[mid]+'" alt="Иллюстрация темы: '+esc(topic.title)+'" loading="lazy" decoding="async"></div>');
+if(ci%2===0)arr.push('<div class="think"><b>Задумайся:</b> где именно в '+esc(topic.title.toLowerCase())+' ты применишь эту идею в ближайшие семь дней? Назови конкретный момент — иначе знание растает.</div>');
 var mq=topic.micro[ci%topic.micro.length];
 if(mq)arr.push('<div class="chk"><b>Проверь себя.</b> '+esc(mq.q)+' Если сомневаешься — направление ответа: '+esc(mq.a)+'.</div>');
 total=wc(arr.join(' ').replace(/<[^>]+>/g,''));
 return{p:arr,wc:total};}
-function remOf(c){var t=c.v.t==='D'?c.v.term+' — '+c.v.text:(c.v.t==='R'?c.v.text:c.b.split('.')[0]);return trimWords(t,META.remMax);}
+function remOf(c){var t=c.v.t;
+if(t==='D')return 'Ключевое понятие — «'+c.v.term+'». Вернись к нему перед тестом подтемы: термин встретится в вопросах.';
+if(t==='R')return 'Правило — твой чек-лист: прогоняй его перед отправкой результата модели.';
+if(t==='C')return 'Разница между колонками «до» и «после» — и есть навык, который забираешь из карточки.';
+if(t==='S')return 'Странный результат? Проверь цепочку по шагам — где-то порвалась связь.';
+if(t==='T')return 'Сведи свой случай в такую же таблицу — расхождение станет видно сразу.';
+return trimWords(c.b,META.remMax);}
 function fuzzyAns(text,keys){if(!keys||!keys.length)return{ok:words(text).length>=2,q:words(text).length>=2?.6:0};
 var T=toks(text),best=0;keys.forEach(function(k){var b=bestG(T,[k]);if(b.q>best)best=b.q;});
 return{ok:best>=.55,q:best};}
-var IMGS={hero:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/edf708e9f7d3.jpg',n1:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/cc28dae85f4e.webp',n2:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/f1595c815cce.jpg',n3:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/521023fce01c.jpg',n4:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/6ef3977747ee.jpg'};
+var IMGS={hero:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/edf708e9f7d3.jpg',n1:'img/n1.png',n2:'img/n2.png',n3:'img/n3.png',n4:'img/n4.png'};
 var IMGS2={'m1':'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/d6e16abed1e5.jpg','m10':'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/11496e59dd2a.jpg','m11':'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/21c01c70b393.jpg','m2':'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/f9727d86837f.jpg','m3':'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/a2ceab7ce43f.jpg','m4':'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/87a9c8f10d27.jpg','m5':'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/56331c3a7477.png','m6':'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/e8a65e36cc9b.jpg','m7':'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/a68451e7d896.jpg','m8':'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/09cd36ca324c.jpg','m9':'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/43505f56f9f5.jpg'};
 var CUR={meta:META,modules:[],free:[]};
 RAW.forEach(function(m,mi){
@@ -1607,7 +1623,8 @@ FREE_RAW.forEach(function(f){
 var it={id:f[0],title:f[1],cadence:f[2],desc:f[3],icon:f[4],hue:f[5],cards:[],date:iso(ago(f[0]==='n1'?2:f[0]==='n2'?1:f[0]==='n3'?3:4))};
 f[6].forEach(function(cs,i){var a=cs.split('^');
 var c={id:f[0]+'c'+(i+1),n:i+1,t:a[0],b:a[1],v:parseVis(a[2]),foot:a[3]};
-c.body={p:[words(a[1]),visProse(c.v),LEAD[(i*2+it.hue)%LEAD.length][0]+LEAD[(i*2+it.hue)%LEAD.length][1]],wc:wc((a[1]+' '+visProse(c.v)+' '+LEAD[(i*2+it.hue)%LEAD.length].join('')).replace(/<[^>]+>/g,''))};
+var ld=LEAD[(i*2+it.hue)%LEAD.length];
+c.body={p:[words(a[1]),visProse(c.v),ld[0]+ld[1],deepProse(c.v)],wc:wc((a[1]+' '+visProse(c.v)+' '+ld.join('')+' '+deepProse(c.v)).replace(/<[^>]+>/g,''))};
 c.rem=remOf(c);c.source=it.date;it.cards.push(c);});
 CUR.free.push(it);});
 /* ══════════ ГЕНЕРАТОР ДИСТРАКТОРОВ ══════════ */
@@ -1746,7 +1763,7 @@ var o=document.createElement('div');o.className='xpo';o.textContent='+'+amt;o.st
 var dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2);
 if(o.animate)o.animate([{transform:'translate(0,0) scale(.6)',opacity:0},{transform:'translate('+(dx*.3)+'px,'+(dy*.5-40)+'px) scale(1.3)',opacity:1,offset:.45},{transform:'translate('+dx+'px,'+dy+'px) scale(.4)',opacity:0}],{duration:880,easing:'cubic-bezier(.4,0,.2,1)'}).onfinish=function(){o.remove();};else setTimeout(function(){o.remove();},880);}
 function addXP(n,reason,el,silent){if(n<=0)return;var b=levelOf(S.xp).level;S.xp+=n;touchStreak();var a=levelOf(S.xp).level;
-syncHead(true);xpFly(el,n);if(!silent)toast('xp','+'+n+' XP',reason||'');
+syncHead(true);if(!silent){xpFly(el,n);toast('xp','+'+n+' XP',reason||'');}
 S.diary.unshift({d:iso(),t:reason||'',xp:n,kind:'xp'});if(S.diary.length>60)S.diary=S.diary.slice(0,60);
 if(a>b){Snd.lvl();lvlFX(a);burst(innerWidth/2,innerHeight*.34,140);haptic('success');}checkAch();save();}
 function lvlFX(l){var e=document.createElement('div');e.className='lvl';
@@ -2069,8 +2086,7 @@ var kind=['что это и зачем','что это и зачем','как у
 $('#lsstage').innerHTML='<div class="lsw"><div class="lc'+(LS.dir<0?' bk':'')+'">'+
 '<div class="lkind">'+ic(isFree?'sparkle':'book','s')+esc(kind)+'</div>'+
 '<h2>'+esc(c.t)+'</h2>'+
-(isFree&&LS.ci===0&&IMGS[LS.free.id]?'<div class="cimg"><img src="'+IMGS[LS.free.id]+'" alt="" loading="lazy" decoding="async"></div>':'')+
-'<div class="body">'+c.body.p.map(function(p){return (p.indexOf('<div class="cimg"')===0||p.indexOf('<div class="chk"')===0)?p:'<p>'+p+'</p>';}).join('')+'</div>'+
+'<div class="body">'+c.body.p.map(function(p){return (p.indexOf('<div class="chk"')===0||p.indexOf('<div class="think"')===0)?p:'<p>'+p+'</p>';}).join('')+'</div>'+
 visHTML(c.v)+
 '<div class="foot">'+esc(c.foot)+(isFree?' Источник: '+esc(c.source)+'.':'')+'</div>'+
 '<div class="rem"><div class="rh">'+ic('zap','s')+'Запомни</div><div class="rx">'+esc(c.rem)+'</div></div>'+
@@ -2084,9 +2100,9 @@ $('#lsf').innerHTML='<button class="btn bgh" data-a="ls-prev"'+(LS.ci===0?' disa
 :'<button class="btn bp" data-a="ls-next">Далее'+ic('right')+'</button>');}
 function lsMark(){var cs=lsCards(),c=cs[LS.ci];
 if(LS.mode==='free'){if(!S.freeRead[c.id]){S.freeRead[c.id]=iso();var n=Math.round(META.xp.card*META.freeXpFactor);
-S.diary.unshift({d:iso(),t:'Свежее: '+c.t,xp:n,kind:'free'});addXP(n,'Свежее: '+c.t,$('#lsf'));}return;}
+S.diary.unshift({d:iso(),t:'Свежее: '+c.t,xp:n,kind:'free'});addXP(n,'Свежее: '+c.t,null,true);}return;}
 if(!S.cards[c.id]){S.cards[c.id]=iso();S.diary.unshift({d:iso(),t:'Карточка «'+c.t+'»',xp:META.xp.card,kind:'card'});
-addXP(META.xp.card,'Карточка '+(LS.ci+1)+'/6 · '+LS.t.title,$('#lsf'));
+addXP(META.xp.card,'Карточка '+(LS.ci+1)+'/6 · '+LS.t.title,null,true);
 var g=S.set.goal||6,dc=0;S.diary.forEach(function(d){if(d.d===iso()&&d.kind==='card')dc++;});
 if(dc===g)setTimeout(function(){Snd.goal();burst(innerWidth/2,innerHeight*.3,110);haptic('success');toast('success','Цель дня выполнена!',dc+' карточек — темп держится');},650);}}
 function lsNext(){var cs=lsCards();lsMark();if(LS.ci>=cs.length-1){if(LS.mode==='free')lsFinishFree();else lsMicro(LS.t.id);return;}
@@ -2134,10 +2150,10 @@ function microNav(d){var n=LS.mi+d;if(n<0||n>=LS.tq.length)return;if(d>0&&LS.ans
 function microDone(){var t=LS.t,f=topicById(t.id);var N=LS.tq.length;
 var ok=LS.tq.filter(function(q,i){return LS.ans[i]===q.correct;}).length;
 S.micro[t.id]={done:true,score:ok,total:N,date:iso(),answers:LS.ans};
-addXP(META.xp.micro,'Тест подтемы: '+t.title,$('#lsf'));
+addXP(META.xp.micro,'Тест подтемы: '+t.title,null,true);
 var allMicro=f.m.topics.every(function(x){return S.micro[x.id]&&S.micro[x.id].done;});
 var wasTopic=S.topics[t.id];S.topics[t.id]={done:true,score:ok,total:N,date:iso()};
-if(!wasTopic)addXP(META.xp.topic,'Подтема закрыта: '+t.title,$('#lsf'));
+if(!wasTopic)addXP(META.xp.topic,'Подтема закрыта: '+t.title,null,true);
 LS.fin={ok:ok};Snd.win();burst(innerWidth/2,innerHeight*.4,90);haptic('success');
 $('#lsp').innerHTML=LS.tq.map(function(){return '<div class="sg d"><i></i></div>';}).join('');
 $('#lsstage').innerHTML='<div class="lsw"><div class="lc">'+
