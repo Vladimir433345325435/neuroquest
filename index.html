@@ -3,7 +3,7 @@
 <html lang="ru" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#070912">
 <title>НейроКвест · Учебная программа v2.0</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237C5CFF'/%3E%3Cstop offset='1' stop-color='%2300E5FF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Ccircle cx='11' cy='12' r='2.6' fill='%23fff'/%3E%3Ccircle cx='21' cy='10' r='2.2' fill='%23fff'/%3E%3Ccircle cx='16' cy='21' r='3' fill='%23fff'/%3E%3Cpath d='M11 12l5 9 5-11' stroke='%23fff' stroke-width='1.4' fill='none'/%3E%3C/svg%3E">
@@ -38,8 +38,8 @@ html[data-theme=light]{
 --sh:0 10px 26px rgba(56,62,120,.14);--sh2:0 26px 62px rgba(56,62,120,.24);
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;overflow-x:hidden;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
-body{font-family:var(--fb);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.62;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body{font-family:var(--fb);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.62;min-height:100vh;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
 body.lock{overflow:hidden}
 html.rm *,html.rm *::before,html.rm *::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}}
@@ -299,7 +299,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .sg>i{display:block;height:100%;width:0;background:var(--gCool);transition:width .24s ease-out}
 .sg.d>i{width:100%}
 .sg.c>i{width:100%;background:var(--gHot)}
-.lss{position:relative;flex:1;overflow-y:auto;overflow-x:hidden;padding:20px 16px 26px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.lss{position:relative;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:20px 16px 26px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .lsw{max-width:760px;margin:0 auto}
 .lc{animation:cR .24s ease-out both}
 .lc.bk{animation-name:cL}
@@ -488,7 +488,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .lvr{position:absolute;left:50%;top:50%;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;border:3px solid var(--cyR);animation:lr 1.5s var(--e) forwards}
 @keyframes lr{from{transform:scale(.2);opacity:1}to{transform:scale(4.4);opacity:0}}
 /* TABBAR */
-.tabbar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:70;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(20px);border-top:1px solid var(--bd);padding:5px 3px;padding-bottom:max(5px,env(safe-area-inset-bottom)) calc(5px + env(safe-area-inset-bottom))}
+.tabbar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:70;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(20px);border-top:1px solid var(--bd);padding:5px 3px;padding-bottom:calc(5px + env(safe-area-inset-bottom))}
 .tbin{display:flex;justify-content:space-around}
 .tb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:12px;color:var(--dim);font-size:9px;font-weight:800;transition:.26s var(--es);min-width:52px;position:relative}
 .tb.on{color:var(--vio2);transform:translateY(-3px)}
@@ -561,6 +561,26 @@ html[data-vt="back"]::view-transition-new(root){animation:vtNB .26s var(--e) bot
 @media (max-width:700px){.au{opacity:.38}.hr2{min-height:212px}}
 @media (max-width:360px){.nin{padding:0 10px;gap:7px}}
 @media (max-width:400px){.btn{padding:10px 12px;font-size:12.5px;white-space:normal;text-align:center;min-width:0}}
+/* ═══ v2.3: мобильная вёрстка + блиц-повторение + активность ═══ */
+@media (max-width:640px){.hcta{flex-direction:column}.hcta .btn{width:100%;justify-content:center}.hcta .btn.lg{white-space:normal}}
+.shelf{touch-action:pan-y;scroll-snap-type:x proximity}.fcard{scroll-snap-align:start}
+@media (max-width:860px){.view{padding-bottom:calc(var(--tab) + 40px + env(safe-area-inset-bottom))}}
+.actc{display:flex;gap:3px;align-items:flex-end;height:86px;margin-top:4px}
+.ab{flex:1;min-height:3px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--vio2),var(--vio));opacity:.9;transition:height .5s var(--es)}
+.ab.mx{background:linear-gradient(180deg,var(--mgR),var(--vio))}
+.ab.z{background:var(--sf3);opacity:.65}
+.actl{display:flex;gap:3px;margin-top:5px;font-family:var(--fm);font-size:8.5px;color:var(--dim)}
+.actl span{flex:1;text-align:center}
+.rvs{font-family:var(--fm);font-size:11px;color:var(--dim);margin-bottom:9px}
+.rvq{font-size:15px;font-weight:800;line-height:1.42;margin-bottom:12px;overflow-wrap:anywhere}
+.rvr{margin-top:10px;font-size:13px;padding:11px 13px;border-radius:10px;animation:vin .3s var(--e);display:flex;gap:9px;align-items:flex-start;line-height:1.45}
+.rvr .ic{margin-top:2px}
+.rvr.ok{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ink);border:1px solid color-mix(in srgb,var(--ok) 34%,transparent)}
+.rvr.ok .ic{color:var(--ok)}
+.rvr.no{background:color-mix(in srgb,var(--am) 12%,transparent);color:var(--ink);border:1px solid color-mix(in srgb,var(--am) 34%,transparent)}
+.rvr.no .ic{color:var(--am)}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.045),transparent 22%)}
+html[data-theme=light] .card::after{background:linear-gradient(180deg,rgba(255,255,255,.5),transparent 26%)}
 </style>
 </head>
 <body class="lock">
@@ -706,13 +726,15 @@ if(document.documentElement.classList.contains('rm')){el.textContent=fn(to);retu
 var t0=performance.now();function st(now){var p=cl((now-t0)/(dur||900),0,1),e=1-Math.pow(1-p,4);el.textContent=fn(Math.round(to*e));if(p<1)el._r=requestAnimationFrame(st);}el._r=requestAnimationFrame(st);}
 /* ══════════ ЗВУК ══════════ */
 var Snd={c:null,g:null,
-init:function(){if(this.c)return;try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return;this.c=new A();this.g=this.c.createGain();this.g.gain.value=.12;this.g.connect(this.c.destination);}catch(e){this.c=null;}},
-t:function(f,d,ty,dl2,v){if(!S||!S.set.sound||!this.c||this.c.state==='suspended')return;try{var t=this.c.currentTime+(dl2||0),o=this.c.createOscillator(),g=this.c.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||1,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(this.g);o.start(t);o.stop(t+d+.05);}catch(e){}},
+init:function(){if(this.c)return;try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return;this.c=new A();this.g=this.c.createGain();this.g.gain.value=.12;var fl=this.c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=7600;this.g.connect(fl);fl.connect(this.c.destination);}catch(e){this.c=null;}},
+t:function(f,d,ty,dl2,v){if(!S||!S.set.sound||!this.c||this.c.state==='suspended')return;try{var t=this.c.currentTime+(dl2||0),o=this.c.createOscillator(),g=this.c.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||1,t+.014);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(this.g);o.start(t);o.stop(t+d+.05);}catch(e){}},
 click:function(){this.t(700,.06,'triangle',0,.4);},tick:function(){this.t(1150,.08,'sine',0,.5);},
 soft:function(){this.t(860,.09,'sine',0,.4);this.t(1290,.1,'sine',.05,.28);},
+tap:function(){this.t(523,.05,'sine',0,.3);},
 win:function(){var s=this;[523,659,784,1046].forEach(function(f,i){s.t(f,.24,'triangle',i*.08,.68);});},
 lvl:function(){var s=this;[392,523,659,784,1046,1318].forEach(function(f,i){s.t(f,.32,'triangle',i*.1,.78);});},
-bad:function(){this.t(168,.2,'sawtooth',0,.26);},pop:function(){this.t(880,.07,'sine',0,.35);this.t(440,.1,'sine',.04,.25);}};
+goal:function(){var s=this;[659,880,1174].forEach(function(f,i){s.t(f,.22,'sine',i*.09,.55);});s.t(1318,.42,'sine',.28,.42);},
+bad:function(){this.t(196,.14,'triangle',0,.32);this.t(147,.18,'triangle',.05,.26);},pop:function(){this.t(880,.07,'sine',0,.35);this.t(440,.1,'sine',.04,.25);}};
 document.addEventListener('pointerdown',function(){Snd.init();if(Snd.c&&Snd.c.state==='suspended')Snd.c.resume();},{passive:true});
 /* ══════════ НЕЧЁТКИЙ ДВИЖОК ══════════ */
 var END=['иями','ями','ами','ого','его','ому','ему','ыми','ими','ость','ости','ения','ение','ении','ией','иям','иях','айте','ейте','уйте','ять','ать','ить','еть','уть','ыть','йте','ите','ешь','ишь','ай','ей','ой','яй','уй','ет','ит','ем','им','ут','ют','ат','ят','ла','ло','ли','ов','ев','ам','ах','ям','ях','ом','ым','ых','их','ую','юю','ая','яя','ое','ее','ые','ие','ый','ий','ия','ии','ию','л','й','а','я','о','е','ы','и','у','ю','ь'].sort(function(a,b){return b.length-a.length;});
@@ -1614,14 +1636,15 @@ var VAL=validate();
 var KEY='neuroquest.v2',S=null,saveT=null;
 var TG=null;try{TG=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null;}catch(e){TG=null;}
 var APPURL='';
-function tgBoot(){if(!TG)return;try{TG.ready();TG.expand();}catch(e){}}
+function tgBoot(){if(!TG)return;try{TG.ready();TG.expand();if(TG.disableVerticalSwipes)TG.disableVerticalSwipes();if(TG.setBackgroundColor)TG.setBackgroundColor('rgb(7,9,18)');}catch(e){}}
 function tgName(){try{if(TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user){var u=TG.initDataUnsafe.user;
 return String(u.first_name||u.username||'').slice(0,26);}}catch(e){}return '';}
 function haptic(k){if(!TG||!TG.HapticFeedback)return;if(S&&S.set.hap===false)return;try{
 if(k==='success'||k==='error'||k==='warning')TG.HapticFeedback.notificationOccurred(k);
 else TG.HapticFeedback.impactOccurred(k||'light');}catch(e){}}
+function syncLock(){var mr=$('#mr'),pr=$('#pr');document.body.classList.toggle('lock',!!(LS.open||(mr&&mr.classList.contains('open'))||(pr&&pr.classList.contains('open'))));}
 function fresh(keep){var b={v:2,user:{name:tgName(),hue:265,joined:iso()},xp:0,streak:{count:0,last:''},
-cards:{},micro:{},topics:{},modules:{},retry:{},diary:[],freeRead:{},freeSeen:{},bm:{},ach:{},
+cards:{},micro:{},topics:{},modules:{},retry:{},diary:[],freeRead:{},freeSeen:{},bm:{},ach:{},rev:{n:0,ok:0},
 set:{theme:'dark',sound:true,motion:true,font:15,hap:true,goal:6},stat:{time:0},welcomed:false,certs:[]};
 if(keep){b.user=keep.user;b.set=keep.set;b.welcomed=true;}return b;}
 /* демо-данные удалены: первый запуск всегда чистый */
@@ -1720,6 +1743,41 @@ function impModal(val){modal('<div class="mh">'+ic('copy')+'<h3>Код прог�
 '<div class="mb"><p style="color:var(--mut);font-size:13px;margin-bottom:12px">Экспорт: код со всем прогрессом уже скопирован. Импорт: вставь чужой код в поле и нажми кнопку — прогресс заменится.</p>'+
 '<textarea class="inp" id="impv" rows="5" placeholder="NQ1.…">'+esc(val||'')+'</textarea>'+
 '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn bp" data-a="import-do">'+ic('down','s')+'Импортировать</button><button class="btn bgh" data-a="mclose">Закрыть</button></div></div>');}
+/* ═══ v2.3: БЛИЦ-ПОВТОРЕНИЕ ═══ */
+var RV={qs:[],i:0,ok:0};
+function rvPool(){var o=[];CUR.modules.forEach(function(m){m.topics.forEach(function(t){
+if(!t.micro||!t.cards.some(function(c){return S.cards[c.id];}))return;
+t.micro.forEach(function(q){o.push({item:q,src:m.title+' · '+t.title});});});});
+for(var i=o.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=o[i];o[i]=o[j];o[j]=x;}return o;}
+function rvOpen(){var p=rvPool();if(p.length<5){toast('info','Мало материала','Прочитай карточки курса — блиц соберётся из пройденного');return;}
+RV.qs=p.slice(0,5);RV.i=0;RV.ok=0;if(!S.rev)S.rev={n:0,ok:0};rvDraw();Snd.pop();}
+function rvCheck(v,item){var x=nrm(v);if(x.length<2)return false;var tt=toks(x);
+var ks=(item.keys||[]).filter(function(w){return w.length>3;});
+for(var i=0;i<ks.length;i++){var K={w:ks[i],s:stem(ks[i])};for(var j=0;j<tt.length;j++){var m=mw(tt[j],K);if(m&&m.q>=.86)return true;}}
+var at=toks(item.a);if(!at.length)return false;var hit=0;
+for(var a=0;a<at.length;a++)for(var b2=0;b2<tt.length;b2++)if(tt[b2].s===at[a].s){hit++;break;}
+return hit/at.length>=.55;}
+function rvDraw(){if(RV.i>=RV.qs.length)return;var it=RV.qs[RV.i];
+modal('<div class="mh">'+ic('refresh')+'<h3>Блиц-повторение · '+(RV.i+1)+'/'+RV.qs.length+'</h3><button class="ib" data-a="mclose" aria-label="Закрыть">'+ic('x')+'</button></div>'+
+'<div class="mb" id="rvbox"><div class="rvs">'+esc(it.src)+'</div><div class="rvq">'+esc(it.item.q)+'</div>'+
+'<div class="sbx">'+ic('send')+'<input class="inp" id="rvin" placeholder="Свой ответ — своими словами…" autocomplete="off"></div>'+
+'<div style="display:flex;gap:8px;margin-top:12px"><button class="btn bp" data-a="rv-answer">'+ic('check','s')+'Ответить</button><button class="btn bgh" data-a="rv-skip">Пропустить</button></div>'+
+'<div style="font-size:11px;color:var(--dim);margin-top:10px">Нечёткая проверка: ключевое слово или близкий смысл засчитывается. За верный ответ +'+META.xp.micro+' XP.</div></div>');
+setTimeout(function(){var e=$('#rvin');if(e)e.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();rvAnswer();}});},80);}
+function rvAnswer(){if(RV.i>=RV.qs.length)return;var it=RV.qs[RV.i],v=$('#rvin')?$('#rvin').value.trim():'',ok=v.length>=2&&rvCheck(v,it.item);
+RV.i++;if(ok)RV.ok++;if(!S.rev)S.rev={n:0,ok:0};S.rev.n++;if(ok)S.rev.ok++;
+if(ok){Snd.tick();haptic('light');addXP(META.xp.micro,'Повторение · '+it.src,$('#rvbox'),true);}else Snd.bad();
+var box=$('#rvbox');if(!box)return;
+box.innerHTML='<div class="rvs">'+esc(it.src)+'</div><div class="rvq">'+esc(it.item.q)+'</div>'+
+'<div class="rvr '+(ok?'ok':'no')+'">'+ic(ok?'check':'x','s')+'<span>'+(ok?'Верно! ':'Почти. Эталон: ')+esc(it.item.a)+'</span></div>'+
+(RV.i<RV.qs.length?'<div style="display:flex;gap:8px;margin-top:12px"><button class="btn bp" data-a="rv-next">Далее'+ic('right','s')+'</button></div>'
+:'<div style="display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap"><b style="font-size:15px">'+RV.ok+' из '+RV.qs.length+'</b><span style="flex:1"></span><button class="btn bgh s" data-a="rv-again">'+ic('refresh','s')+'Ещё раунд</button><button class="btn bp s" data-a="mclose">Готово</button></div>');
+if(RV.i>=RV.qs.length){Snd.win();burst(innerWidth/2,innerHeight*.4,RV.ok*16+26);}save();}
+function shareProg(){var lv=levelOf(S.xp),cp=courseProgress();
+var txt='Мой прогресс в НейроКвесте: '+cp.cards+'/330 карточек, '+Object.keys(S.micro).length+'/55 подтем, '+cp.mods+'/11 модулей, '+fmt(S.xp)+' XP · уровень «'+lv.name+'» · серия '+S.streak.count+' дн.';
+try{if(navigator.share){navigator.share({title:'НейроКвест',text:txt}).catch(function(){});return;}}catch(e){}
+try{if(TG&&TG.openTelegramLink){TG.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(APPURL||'https://telegram.org')+'&text='+encodeURIComponent(txt));return;}}catch(e){}
+copyTx(txt,'Прогресс скопирован','Вставь в любой чат');}
 var RIO=null;
 function initRev(){if(!('IntersectionObserver' in window)){$$('.rev').forEach(function(e){e.classList.add('in');});return;}
 RIO=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');RIO.unobserve(e.target);}});},{threshold:.08});scanRev();}
@@ -1784,6 +1842,7 @@ $('#avb').title=S.user.name+' · '+lv.name;
 var sb=$('#sob');sb.innerHTML=ic(S.set.sound?'vol':'mute');sb.style.color=S.set.sound?'var(--cy)':'';sb.title=S.set.sound?'Звук включён — выключить':'Звук выключен — включить';
 var th=effTheme();document.documentElement.dataset.theme=th;$('#thb').innerHTML=ic(th==='dark'?'moon':'sun');
 var mt=$('meta[name=theme-color]');if(mt)mt.content=th==='dark'?'#070912':'#EEF1FA';
+try{if(TG&&TG.setHeaderColor)TG.setHeaderColor(th==='dark'?'rgb(7,9,18)':'rgb(238,241,250)');if(TG&&TG.setBackgroundColor)TG.setBackgroundColor(th==='dark'?'rgb(7,9,18)':'rgb(238,241,250)');}catch(e){}
 document.documentElement.classList.toggle('rm',!S.set.motion);}
 /* ══════════ РОУТЕР ══════════ */
 var App={cl:[],tr:null};
@@ -1802,14 +1861,14 @@ function go(h){var cur=curHash();if(cur===h){render();return;}
 vtSet(h);HASH=h;
 try{location.hash=h;return;}catch(e){}
 vtRender();}
-function render(){cleanup();var r=route(),p=r.split('/'),pg=p[0],ar=p[1],app=$('#app');
+function render(){cleanup();syncLock();var r=route(),p=r.split('/'),pg=p[0],ar=p[1],app=$('#app');
 var V={home:vHome,course:vCourse,module:vModule,fresh:vFresh,trainer:vTrainer,profile:vProfile};
 try{app.innerHTML=(V[pg]||vHome)(ar);}catch(e){app.innerHTML='<div class="empty">'+ic('alert')+'<b>Раздел не открылся</b><span>'+esc(e.message)+'</span><button class="btn bp s" data-a="go" data-to="#/home">На главную</button></div>';}
 if(!App.vt){app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');}
 if(pg==='home')mHome();if(pg==='trainer')mTrainer();
 syncNav(r);syncHead(false);scrollTo(0,0);scanRev();
 $$('[data-count]').forEach(function(e){countUp(e,+e.dataset.count,900,e.dataset.pct?function(v){return v+'%';}:fmt);});}
-addEventListener('hashchange',function(){try{HASH=location.hash||HASH;}catch(e){}if(LS.open)lsClose(true);vtRender();});
+addEventListener('hashchange',function(){try{HASH=location.hash||HASH;}catch(e){}if(LS.open)lsClose(true);Snd.tap();vtRender();});
 function foot(){return '<footer class="ft"><span><b>НЕЙРОКВЕСТ</b> · учебная программа v'+META.curriculumVersion+'</span><span>11 модулей · 55 подтем · 330 карточек · '+(VAL.micro+VAL.final)+' вопросов</span></footer>';}
 /* ══════════ ВИЗУАЛЫ ══════════ */
 function visHTML(v){
@@ -1972,7 +2031,9 @@ function lsMark(){var cs=lsCards(),c=cs[LS.ci];
 if(LS.mode==='free'){if(!S.freeRead[c.id]){S.freeRead[c.id]=iso();var n=Math.round(META.xp.card*META.freeXpFactor);
 S.diary.unshift({d:iso(),t:'Свежее: '+c.t,xp:n,kind:'free'});addXP(n,'Свежее: '+c.t,$('#lsf'));}return;}
 if(!S.cards[c.id]){S.cards[c.id]=iso();S.diary.unshift({d:iso(),t:'Карточка «'+c.t+'»',xp:META.xp.card,kind:'card'});
-addXP(META.xp.card,'Карточка '+(LS.ci+1)+'/6 · '+LS.t.title,$('#lsf'));}}
+addXP(META.xp.card,'Карточка '+(LS.ci+1)+'/6 · '+LS.t.title,$('#lsf'));
+var g=S.set.goal||6,dc=0;S.diary.forEach(function(d){if(d.d===iso()&&d.kind==='card')dc++;});
+if(dc===g)setTimeout(function(){Snd.goal();burst(innerWidth/2,innerHeight*.3,110);haptic('success');toast('success','Цель дня выполнена!',dc+' карточек — темп держится');},650);}}
 function lsNext(){var cs=lsCards();lsMark();if(LS.ci>=cs.length-1){if(LS.mode==='free')lsFinishFree();else lsMicro(LS.t.id);return;}
 LS.dir=1;LS.ci++;lsDraw();Snd.click();}
 function lsPrev(){if(LS.ci===0)return;LS.dir=-1;LS.ci--;lsDraw();Snd.click();}
@@ -2325,6 +2386,12 @@ VAL.checks.map(function(c){return '<div class="vrow">'+ic(c.ok?'check':'alert','
 '<div class="hr"></div><div style="font-size:11.5px;color:var(--mut)">Итого: '+VAL.cards+' карточек · '+VAL.micro+' вопросов в тестах подтем · '+VAL.final+' финальных = '+(VAL.micro+VAL.final)+' вопросов. Полка «Свежее»: '+VAL.freeCards+' карточек.</div></div>'+
 '<div class="card pad rev"><div class="ct">'+ic('list')+'Дневник</div>'+
 (S.diary.length?S.diary.slice(0,14).map(function(d){return '<div class="vrow"><span class="tag '+(d.kind==='free'?'tm':'tv')+'">'+esc(d.d)+'</span><span style="flex:1;min-width:0">'+esc(d.t)+'</span><span class="vok">+'+d.xp+'</span></div>';}).join(''):'<div class="empty">'+ic('list')+'<b>Пусто</b></div>')+'</div>'+
+(function(){var days=[],mx=0,tot=0;for(var i=13;i>=0;i--){var d=iso(ago(i)),xp=0;S.diary.forEach(function(x){if(x.d===d)xp+=x.xp;});days.push({d:d,xp:xp});if(xp>mx)mx=xp;tot+=xp;}
+return '<div class="card pad rev" style="margin-top:15px"><div class="ct">'+ic('chart')+'Активность · 14 дней<span class="tag tv" style="margin-left:auto">+'+fmt(tot)+' XP</span></div>'+
+'<div class="actc">'+days.map(function(x,i){return '<div class="ab'+(x.xp===mx&&mx>0?' mx':(x.xp===0?' z':''))+'" style="height:'+(mx?Math.max(3,Math.round(x.xp/mx*100)):3)+'%" title="'+x.d+': +'+x.xp+' XP"></div>';}).join('')+'</div>'+
+'<div class="actl">'+days.map(function(x,i){return '<span>'+(i%2===0?x.d.slice(8):'&nbsp;')+'</span>';}).join('')+'</div>'+
+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:13px"><button class="btn bc s" data-a="rv-open">'+ic('refresh','s')+'Блиц-повторение'+(S.rev&&S.rev.n?' <span style="opacity:.72">· '+S.rev.ok+'/'+S.rev.n+'</span>':'')+'</button>'+
+'<button class="btn bgh s" data-a="share-prog">'+ic('viral','s')+'Поделиться прогрессом</button></div></div>';})()+
 '<div class="card pad rev" style="border-color:color-mix(in srgb,var(--dg) 30%,var(--bd))"><div class="ct" style="color:var(--dg)">'+ic('alert')+'Сброс</div>'+
 '<p style="font-size:12.5px;color:var(--mut);margin-bottom:12px">Удалит прогресс карточек, тестов, сертификаты и XP. Имя и настройки сохранятся.</p>'+
 '<button class="btn bd s" data-a="reset-ask">'+ic('trash','s')+'Сбросить прогресс</button></div></div>'+foot();}
@@ -2339,6 +2406,7 @@ TRCH.forEach(function(c){o.push({l:'Тренажёр: '+c.title,k:'практи�
 o.push({l:'Сертификат курса',k:'действие',i:'trophy',r:function(){certModal('course');}});
 o.push({l:'Переключить тему',k:'действие',i:'moon',r:function(){A.theme();}});
 o.push({l:'Звук вкл/выкл',k:'действие',i:'vol',r:function(){A.sound();}});
+o.push({l:'Блиц-повторение',k:'действие',i:'refresh',r:function(){rvOpen();}});
 return o;}
 function palToggle(){var r=$('#pr');if(r.classList.contains('open')){palClose();return;}
 PAL.i=0;r.innerHTML='<div class="scrim" data-a="pal-close"></div><div class="pal"><div class="pi">'+ic('search')+'<input id="pin" placeholder="Модули, подтемы, тренажёр…" autocomplete="off"></div><div class="pl" id="plist"></div><div class="pf"><span>стрелки — выбор</span><span>Enter — открыть</span><span>Esc — закрыть</span></div></div>';
@@ -2373,6 +2441,12 @@ try{if(TG&&TG.openTelegramLink){TG.openTelegramLink('https://t.me/share/url?url=
 copyTx(txt,'Текст карточки скопирован','Вставь в любой чат или заметку');},
 'goal-dn':function(){S.set.goal=Math.max(3,(S.set.goal||6)-1);save();render();haptic('light');},
 'goal-up':function(){S.set.goal=Math.min(15,(S.set.goal||6)+1);save();render();haptic('light');},
+'rv-open':function(){rvOpen();},
+'rv-answer':function(){rvAnswer();},
+'rv-skip':function(){var b=$('#rvin');if(b)b.value='';rvAnswer();},
+'rv-next':function(){rvDraw();},
+'rv-again':function(){rvOpen();},
+'share-prog':function(){shareProg();},
 'import-do':function(){var v=$('#impv')?$('#impv').value.trim():'';
 try{if(!v)throw new Error('пустой код');
 if(v.indexOf('NQ1.')===0)v=decodeURIComponent(escape(atob(v.slice(4))));
