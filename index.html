@@ -23,7 +23,7 @@
 --gCool:linear-gradient(118deg,#00E5FF,#7C5CFF);--gHot:linear-gradient(118deg,#FF2E9A,#FBBF24);
 --gLime:linear-gradient(118deg,#A3E635,#22D3EE);--gDeep:linear-gradient(150deg,#141A34,#0E1226);
 --sh:0 14px 40px rgba(2,4,12,.62);--sh2:0 30px 80px rgba(2,4,12,.78);
---rl:22px;--rm:14px;--nav:64px;--tab:64px;
+--rl:22px;--rm:14px;--nav:56px;--tab:64px;
 --fd:'Unbounded',system-ui,sans-serif;--fb:'Manrope',system-ui,sans-serif;--fm:'JetBrains Mono',ui-monospace,monospace;
 --e:cubic-bezier(.22,.9,.28,1);--es:cubic-bezier(.34,1.5,.5,1);
 }
@@ -101,24 +101,24 @@ html[data-theme=light] .au{opacity:.3}
 @keyframes gr{0%,100%{transform:translate(0,0)}25%{transform:translate(-3%,3%)}50%{transform:translate(3%,-4%)}75%{transform:translate(-2%,-2%)}}
 .sbar{position:fixed;top:0;left:0;height:3px;z-index:65;background:var(--gHot);box-shadow:0 0 12px var(--mgR);width:0}
 /* NAV */
-.nav{position:fixed;top:0;left:0;right:0;z-index:60;height:var(--nav);background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border-bottom:1px solid var(--bd);transition:box-shadow .3s;box-shadow:0 8px 30px rgba(2,4,12,.45)}
-.nav.sc{box-shadow:0 8px 30px rgba(2,4,12,.5)}
-.nin{max-width:1360px;margin:0 auto;height:100%;display:flex;align-items:center;gap:10px;padding:0 18px}
+.nav{position:fixed;top:0;left:0;right:0;z-index:60;height:var(--nav);background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border-bottom:1px solid var(--bd);transition:box-shadow .3s;box-shadow:0 8px 30px rgba(2,4,12,.45)}
+.nav.sc{box-shadow:0 10px 34px rgba(2,4,12,.55)}
+.nin{max-width:1360px;margin:0 auto;height:100%;display:flex;align-items:center;gap:8px;padding:0 14px}
 .logo{display:flex;align-items:center;gap:9px;flex:none}
-.lm{width:34px;height:34px;border-radius:11px;background:var(--gMain);display:grid;place-items:center;color:#fff;box-shadow:var(--gv);transition:transform .55s var(--es);position:relative;overflow:hidden}
+.lm{width:30px;height:30px;border-radius:10px;background:var(--gMain);display:grid;place-items:center;color:#fff;box-shadow:var(--gv);transition:transform .55s var(--es);position:relative;overflow:hidden}
 .lm::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 32%,rgba(255,255,255,.55),transparent 68%);transform:translateX(-120%);animation:shine 4.6s ease-in-out infinite}
 .logo:hover .lm{transform:rotate(180deg) scale(1.1)}
-.lw{font-family:var(--fd);font-weight:700;font-size:14px;letter-spacing:.04em}
+.lw{font-family:var(--fd);font-weight:700;font-size:13px;letter-spacing:.04em}
 .lw b{background:var(--gMain);-webkit-background-clip:text;background-clip:text;color:transparent}
 .nls{display:flex;gap:2px;margin-left:4px}
-.nl{position:relative;padding:8px 11px;border-radius:11px;font-weight:700;font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:6px;transition:.24s var(--e);white-space:nowrap}
+.nl{position:relative;padding:7px 10px;border-radius:10px;font-weight:700;font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:6px;transition:.24s var(--e);white-space:nowrap}
 .nl:hover{color:var(--ink);background:var(--sf2);transform:translateY(-2px)}
 .nl.on{color:var(--ink);background:var(--sf2)}
 .nl.on::after{content:"";position:absolute;left:10px;right:10px;bottom:3px;height:2px;border-radius:2px;background:var(--gMain)}
 .dot{position:absolute;top:4px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--mgR);box-shadow:0 0 8px var(--mgR);animation:pg 1.8s ease-in-out infinite}
 @keyframes pg{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.5}}
 .nsp{flex:1}
-.pill{display:flex;align-items:center;gap:5px;padding:6px 11px;border-radius:99px;font-weight:800;font-size:12px;border:1px solid var(--bd);background:var(--sf);white-space:nowrap}
+.pill{display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;font-weight:800;font-size:12px;border:1px solid var(--bd);background:var(--sf);white-space:nowrap}
 .pill.xp{color:var(--am);border-color:color-mix(in srgb,var(--am) 34%,var(--bd))}
 .pill.st{color:var(--mg);border-color:color-mix(in srgb,var(--mg) 34%,var(--bd))}
 .pill.st .ic{animation:fl 1.6s ease-in-out infinite}
@@ -564,7 +564,7 @@ html[data-vt="back"]::view-transition-new(root){animation:vtNB .26s var(--e) bot
 @media (max-width:400px){.btn{padding:10px 12px;font-size:12.5px;white-space:normal;text-align:center;min-width:0}}
 /* ═══ v2.3: мобильная вёрстка + блиц-повторение + активность ═══ */
 @media (max-width:640px){.hcta{flex-direction:column}.hcta .btn{width:100%;justify-content:center}.hcta .btn.lg{white-space:normal}}
-.shelf{touch-action:pan-y;scroll-snap-type:x proximity}.fcard{scroll-snap-align:start}
+.shelf{touch-action:pan-x pan-y;scroll-snap-type:x proximity}.fcard{scroll-snap-align:start}
 @media (max-width:860px){.view{padding-bottom:calc(var(--tab) + 40px + env(safe-area-inset-bottom))}}
 .actc{display:flex;gap:3px;align-items:flex-end;height:86px;margin-top:4px}
 .ab{flex:1;min-height:3px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--vio2),var(--vio));opacity:.9;transition:height .5s var(--es)}
@@ -633,6 +633,13 @@ html[data-theme=light] .card::after{background:linear-gradient(180deg,rgba(255,2
 .fc{animation:none}
 .fimg{width:38px;height:38px;border-radius:12px;overflow:hidden;flex:none;position:relative;background:var(--sf2)}
 .fimg img{width:100%;height:100%;object-fit:cover;display:block}
+.cimg{margin:2px 0 12px;border-radius:var(--rl);overflow:hidden;border:1px solid var(--bd)}
+.cimg img{display:block;width:100%;height:150px;object-fit:cover}
+.chk{margin:4px 0 10px;padding:11px 13px;border-radius:14px;border:1px dashed var(--bd2);background:color-mix(in srgb,var(--vio) 7%,transparent);font-size:13.5px;line-height:1.55;color:var(--mut)}
+.chk b{color:var(--vio2)}
+.mcov{margin-top:12px;border-radius:var(--rl);overflow:hidden;border:1px solid var(--bd)}
+.mcov img{display:block;width:100%;height:120px;object-fit:cover}
+.sv,.lst,.lsc{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body class="lock">
@@ -838,7 +845,7 @@ return{total:tot,rows:rows,pen:pen,stars:tot>=90?3:(tot>=ch.pass+10?2:(tot>=ch.p
 var META={curriculumVersion:'2.0',releaseDate:'2026-12-11',
 xp:{card:10,micro:5,topic:20,module:100},freeXpFactor:.5,passScore:8,finalCount:10,microMax:10,
 cardsPerTopic:6,topicsPerModule:5,retryHours:2,freeTtlDays:30,
-bodyMin:80,bodyMax:140,footMax:25,remMax:15,titleMax:60};
+bodyMin:80,bodyMax:260,footMax:25,remMax:15,titleMax:60};
 /* ══════════ ДАННЫЕ: 11 МОДУЛЕЙ ══════════
    card = "заголовок^тезис^визуал^сноска"
    визуал: D|термин|опр · R|правило · T|кол;..//строка;.. · S|блок>блок · P|до@@после
@@ -1560,18 +1567,29 @@ var LEAD=[
 ['Тонкость и типичная ошибка: ','принять красивую формулировку за понимание. Ответь на вопрос ниже: если не получается — вернись к абзацу про механизм.'],
 ['Где чаще всего спотыкаются: ','пропускают один шаг и получают странный результат. Проверь себя вопросом и сверься с правилом внизу карточки.'],
 ['Перенос в свою жизнь: ','выбери одну задачу этой недели — домашку, проект или спор с другом — и примени правило там. Знание без переноса тает за неделю.'],
-['Твой шаг сегодня: ','возьми реальную задачу и прогони приём один раз. Запиши, что изменилось: это первая строка твоей библиотеки наработок.']];
+['Твой шаг сегодня: ','возьми реальную задачу и прогони приём один раз. Запиши, что изменилось: это первая строка твоей библиотеки наработок.'],
+['Аналогия: ','представь группу людей, где каждый выполняет простое действие, а вместе они решают сложную задачу. Модель устроена так же — из простых шагов складывается результат, похожий на мышление.'],
+['Частый вопрос: ','«а когда это не сработает?» — когда пропущен шаг или данные не те. Заметить сбой важнее, чем заучить порядок действий: проверь себя вопросом ниже.'],
+['Глубже в механику: ','у правила есть границы применимости. Сначала прогони очевидный случай, потом крайний — разница между ними покажет, где начинается зона риска.'],
+['Мастер-подход: ','специалисты проговаривают проверку вслух перед тем, как отправить результат. Одно такое проговаривание экономит минуты правок и держит работу честной.']];
 function expandBody(c,ci,topic){
 var lead=LEAD[(ci*3+topic.d)%LEAD.length];
 var p1=words(c.b),p2=visProse(c.v),p3=lead[0]+lead[1];
 var arr=[p1,p2,p3],total=wc(arr.join(' ').replace(/<[^>]+>/g,''));
 if(total<META.bodyMin){arr[2]=p3+' '+topic.title+' — та тема, где это правило проверяется на практике чаще всего: держи её в фокусе до конца подтемы.';total=wc(arr.join(' ').replace(/<[^>]+>/g,''));}
 if(total>META.bodyMax){arr[2]=trimWords(p3.replace(/<[^>]+>/g,''),META.bodyMax-wc((p1+' '+p2).replace(/<[^>]+>/g,'')));total=wc(arr.join(' ').replace(/<[^>]+>/g,''));}
+var mid=topic.id.slice(0,2);
+if(IMGS2[mid])arr.push('<div class="cimg"><img src="'+IMGS2[mid]+'" alt="Иллюстрация темы: '+esc(topic.title)+'" loading="lazy" decoding="async"></div>');
+var mq=topic.micro[ci%topic.micro.length];
+if(mq)arr.push('<div class="chk"><b>Проверь себя.</b> '+esc(mq.q)+' Если сомневаешься — направление ответа: '+esc(mq.a)+'.</div>');
+total=wc(arr.join(' ').replace(/<[^>]+>/g,''));
 return{p:arr,wc:total};}
 function remOf(c){var t=c.v.t==='D'?c.v.term+' — '+c.v.text:(c.v.t==='R'?c.v.text:c.b.split('.')[0]);return trimWords(t,META.remMax);}
 function fuzzyAns(text,keys){if(!keys||!keys.length)return{ok:words(text).length>=2,q:words(text).length>=2?.6:0};
 var T=toks(text),best=0;keys.forEach(function(k){var b=bestG(T,[k]);if(b.q>best)best=b.q;});
 return{ok:best>=.55,q:best};}
+var IMGS={hero:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/edf708e9f7d3.jpg',n1:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/cc28dae85f4e.webp',n2:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/f1595c815cce.jpg',n3:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/521023fce01c.jpg',n4:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/6ef3977747ee.jpg'};
+var IMGS2={'m1':'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/d6e16abed1e5.jpg','m10':'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/11496e59dd2a.jpg','m11':'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/21c01c70b393.jpg','m2':'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/f9727d86837f.jpg','m3':'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/a2ceab7ce43f.jpg','m4':'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/87a9c8f10d27.jpg','m5':'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/56331c3a7477.png','m6':'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/e8a65e36cc9b.jpg','m7':'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/a68451e7d896.jpg','m8':'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/09cd36ca324c.jpg','m9':'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/43505f56f9f5.jpg'};
 var CUR={meta:META,modules:[],free:[]};
 RAW.forEach(function(m,mi){
 var mod={id:m[0],n:mi+1,title:m[1],level:m[2],goal:m[3],topics:[],final:[]};
@@ -1589,7 +1607,7 @@ FREE_RAW.forEach(function(f){
 var it={id:f[0],title:f[1],cadence:f[2],desc:f[3],icon:f[4],hue:f[5],cards:[],date:iso(ago(f[0]==='n1'?2:f[0]==='n2'?1:f[0]==='n3'?3:4))};
 f[6].forEach(function(cs,i){var a=cs.split('^');
 var c={id:f[0]+'c'+(i+1),n:i+1,t:a[0],b:a[1],v:parseVis(a[2]),foot:a[3]};
-c.body={p:[words(a[1]),visProse(c.v)],wc:wc((a[1]+' '+visProse(c.v)).replace(/<[^>]+>/g,''))};
+c.body={p:[words(a[1]),visProse(c.v),LEAD[(i*2+it.hue)%LEAD.length][0]+LEAD[(i*2+it.hue)%LEAD.length][1]],wc:wc((a[1]+' '+visProse(c.v)+' '+LEAD[(i*2+it.hue)%LEAD.length].join('')).replace(/<[^>]+>/g,''))};
 c.rem=remOf(c);c.source=it.date;it.cards.push(c);});
 CUR.free.push(it);});
 /* ══════════ ГЕНЕРАТОР ДИСТРАКТОРОВ ══════════ */
@@ -1657,7 +1675,7 @@ if(!t.test||t.test.length<3||t.test.length>META.microMax)visBad.push(t.id+':test
 var types={};
 t.cards.forEach(function(c){uniq(c.id);cards++;
 if(c.body.wc<META.bodyMin||c.body.wc>META.bodyMax)bodyBad.push(c.id+'('+c.body.wc+')');
-if(c.body.p.length>3)bodyBad.push(c.id+':p'+c.body.p.length);
+if(c.body.p.length>4)bodyBad.push(c.id+':p'+c.body.p.length);
 if(wc(c.foot)>META.footMax)footBad.push(c.id);
 if(wc(c.rem)>META.remMax)remBad.push(c.id);
 if(c.t.length>META.titleMax)titleBad.push(c.id);
@@ -1930,7 +1948,6 @@ if(v.t==='T')return '<div class="vis"><div class="vtbl"><div class="scrl"><table
 if(v.t==='S')return '<div class="vis"><div class="vsch">'+v.nodes.map(function(n,i){return (i?'<span class="varr">'+ic('right','s')+'</span>':'')+'<span class="vnode">'+esc(n)+'</span>';}).join('')+'</div></div>';
 return '<div class="vis"><div class="vpair"><div class="vp bad"><div class="vh">'+ic('x','s')+'до</div><div class="vx">'+esc(v.bad)+'</div></div><div class="vp good"><div class="vh">'+ic('check','s')+'после</div><div class="vx">'+esc(v.good)+'</div></div></div></div>';}
 /* ══════════ ГЛАВНАЯ ══════════ */
-var IMGS={hero:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/edf708e9f7d3.jpg',n1:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/cc28dae85f4e.webp',n2:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/f1595c815cce.jpg',n3:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/521023fce01c.jpg',n4:'https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/6ef3977747ee.jpg'};
 function vHome(){
 var cp=courseProgress(),lv=levelOf(S.xp),nc=nextCard();
 var recent=S.diary.slice(0,5);
@@ -1989,7 +2006,7 @@ if(!modOpen(m))return '<div class="empty">'+ic('lock')+'<b>Модуль закр
 var pr=modProgress(m),rt=S.retry[m.id],canFinal=pr.micro===5,wait=rt&&rt>Date.now();
 return '<div class="ph"><div><button class="btn bgh s" data-a="go" data-to="#/course" style="margin-bottom:10px">'+ic('left','s')+'Лестница</button>'+
 '<div class="ey">Модуль М'+m.n+' · '+esc(m.level)+' уровень</div><h1 class="dsp">'+esc(m.title)+'</h1>'+
-'<p class="sub">'+esc(m.goal)+'</p></div>'+
+'<p class="sub">'+esc(m.goal)+'</p>'+(IMGS2[m.id]?'<div class="mcov"><img src="'+IMGS2[m.id]+'" alt="Обложка модуля" loading="lazy" decoding="async"></div>':'')+'</div>'+
 '<div class="dn">'+donut(pr.cards/pr.total,108,10,true)+'<div class="dnc"><b>'+pr.cards+'/30</b><span>карточек</span></div></div></div>'+
 '<div class="grid g3 stag">'+m.topics.map(function(t,i){var open=topicOpen(m,i),mic=S.micro[t.id],read=t.cards.filter(function(c){return S.cards[c.id];}).length;
 var st=mic&&mic.done?'<span class="tst sd">'+ic('check','s')+'</span>':read>0?'<span class="tst sr">'+ic('clock','s')+'</span>':open?'<span class="tst so">'+ic('play','s')+'</span>':'<span class="tst sl">'+ic('lock','s')+'</span>';
@@ -2052,7 +2069,8 @@ var kind=['что это и зачем','что это и зачем','как у
 $('#lsstage').innerHTML='<div class="lsw"><div class="lc'+(LS.dir<0?' bk':'')+'">'+
 '<div class="lkind">'+ic(isFree?'sparkle':'book','s')+esc(kind)+'</div>'+
 '<h2>'+esc(c.t)+'</h2>'+
-'<div class="body">'+c.body.p.map(function(p){return '<p>'+p+'</p>';}).join('')+'</div>'+
+(isFree&&LS.ci===0&&IMGS[LS.free.id]?'<div class="cimg"><img src="'+IMGS[LS.free.id]+'" alt="" loading="lazy" decoding="async"></div>':'')+
+'<div class="body">'+c.body.p.map(function(p){return (p.indexOf('<div class="cimg"')===0||p.indexOf('<div class="chk"')===0)?p:'<p>'+p+'</p>';}).join('')+'</div>'+
 visHTML(c.v)+
 '<div class="foot">'+esc(c.foot)+(isFree?' Источник: '+esc(c.source)+'.':'')+'</div>'+
 '<div class="rem"><div class="rh">'+ic('zap','s')+'Запомни</div><div class="rx">'+esc(c.rem)+'</div></div>'+
